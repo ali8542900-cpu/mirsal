@@ -3,758 +3,1364 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="theme-color" content="#1d4ed8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="مرسال" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F766E'/%3E%3Cstop offset='100%25' stop-color='%231E40AF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 014 4v14a4 4 0 01-4 4H28l-8 7v-7h-2a4 4 0 01-4-4V26a4 4 0 014-4z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='33' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='33' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='39' cy='33' r='2.5' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cpath d='M18 22h28a4 4 0 014 4v14a4 4 0 01-4 4H28l-8 7v-7h-2a4 4 0 01-4-4V26a4 4 0 014-4z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 014 4v14a4 4 0 01-4 4H28l-8 7v-7h-2a4 4 0 01-4-4V26a4 4 0 014-4z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='33' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='33' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='39' cy='33' r='2.5' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 22h28a4 4 0 014 4v14a4 4 0 01-4 4H28l-8 7v-7h-2a4 4 0 01-4-4V26a4 4 0 014-4z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <title>مرسال | تطبيق مراسلة فورية ثنائية</title>
-  <!-- استيراد خطي Cairo و Tajawal العربيين -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <!-- مكتبة Tailwind CSS للتنسيق -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Tajawal', 'Cairo', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              teal: '#0F766E',
-              tealDark: '#115E59',
-              indigo: '#1E40AF',
-              bg: '#F8FAFC',
-            }
-          }
-        },
-      },
-    };
-  </script>
   <style>
-    /* ضبط الارتفاع المتجاوب مع لوحة مفاتيح الموبايل */
-    html, body {
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #F8FAFC;
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-input: #f1f5f9;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-accent: #2563eb;
+      --primary-soft: #eff6ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
-    /* تخصيص شريط التمرير لمنطقة المحادثة */
-    #messages-container::-webkit-scrollbar {
-      width: 5px;
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+      line-height: 1.5;
     }
-    #messages-container::-webkit-scrollbar-thumb {
-      background-color: #CBD5E1;
-      border-radius: 9999px;
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* الحاوية الرئيسية المتجاوبة */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      background-color: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 16px;
+      }
+      .app-shell {
+        height: min(92dvh, 780px);
+        border-radius: 24px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.12);
+      }
+    }
+
+    /* الإشعار المنبثق */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      animation: fadeSlideDown 0.2s ease-out;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #38bdf8;
+    }
+
+    .toast-dot.error {
+      background-color: #f87171;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* نافذة معلومات المشروع */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background-color: var(--bg-card);
+      width: 100%;
+      max-width: 390px;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .modal-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 16px;
+    }
+
+    .info-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .info-item-label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-light);
+      margin-bottom: 2px;
+    }
+
+    .info-item-value {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .info-item-value.highlight {
+      color: var(--primary);
+    }
+
+    .btn-dark {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background-color: var(--text-main);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ==================== شاشة الدخول ==================== */
+    .login-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 22px;
+      overflow-y: auto;
+    }
+
+    .login-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid #fde68a;
+      transition: all 0.2s ease;
+    }
+
+    .status-pill.online {
+      background-color: var(--success-bg);
+      color: var(--success);
+      border-color: #a7f3d0;
+    }
+
+    .status-pill.offline {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .login-center {
+      margin: auto 0;
+      padding: 16px 0;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .brand-logo {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 24px -6px rgba(29, 78, 216, 0.35);
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.3px;
+    }
+
+    .brand-subtitle {
+      font-size: 14px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .label-row .form-label {
+      margin-bottom: 0;
+    }
+
+    .gen-btn {
+      border: 1px solid #bfdbfe;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .gen-btn:active {
+      transform: scale(0.97);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      background-color: #ffffff;
+      border-color: var(--primary-accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .code-input {
+      text-align: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 3px;
+    }
+
+    .code-input::placeholder {
+      font-weight: 400;
+      font-size: 15px;
+      letter-spacing: normal;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-light);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px 18px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px -6px rgba(29, 78, 216, 0.4);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .academic-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ==================== شاشة المحادثة ==================== */
+    .chat-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .room-meta {
+      min-width: 0;
+    }
+
+    .room-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .room-label {
+      font-size: 12px;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .copy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .copy-badge-action {
+      font-size: 11px;
+      font-weight: 700;
+      padding-right: 4px;
+      border-right: 1px solid #bfdbfe;
+    }
+
+    .peer-status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .peer-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--warning);
+      flex-shrink: 0;
+    }
+
+    .peer-dot.connected {
+      background-color: var(--success);
+    }
+
+    .peer-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--warning);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .peer-text.connected {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .leave-btn {
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid #fecaca;
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* منطقة الرسائل */
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px;
+      background-color: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      padding: 24px 20px;
+      max-width: 300px;
+    }
+
+    .empty-icon {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .empty-desc {
+      font-size: 12.5px;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+    }
+
+    /* في اتجاه RTL: flex-start يكون يمين الشاشة للمرسل، و flex-end يسار الشاشة للمستقبل */
+    .msg-row.mine {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-row.theirs {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-light);
+      margin-bottom: 3px;
+      padding: 0 4px;
+    }
+
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .msg-row.mine .msg-bubble {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      border-top-right-radius: 4px;
+    }
+
+    .msg-row.theirs .msg-bubble {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-top-left-radius: 4px;
+    }
+
+    .msg-text {
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 10.5px;
+      margin-top: 4px;
+    }
+
+    .msg-row.mine .msg-meta {
+      color: #dbeafe;
+    }
+
+    .msg-row.theirs .msg-meta {
+      color: #94a3b8;
+    }
+
+    /* شريط الإرسال السفلي */
+    .composer-form {
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .composer-input {
+      flex: 1;
+      padding: 11px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .composer-input:focus {
+      background-color: #ffffff;
+      border-color: var(--primary-accent);
+    }
+
+    .send-btn {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .send-btn:active {
+      transform: scale(0.96);
     }
   </style>
 </head>
-<body class="text-slate-800 font-sans flex flex-col items-center justify-center sm:p-4">
+<body>
 
-  <!-- إشعار منبثق خفيف للتنبيهات -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900/95 text-white text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-lg transition-all">
-    <span id="toast-dot" class="w-2 h-2 rounded-full bg-teal-400"></span>
+  <!-- إشعار منبثق -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-dot" class="toast-dot"></span>
     <span id="toast-msg">تم النسخ</span>
   </div>
 
-  <!-- نافذة معلومات المشروع والطالب (Modal) -->
-  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-100 text-center space-y-4">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-50 text-brand-teal flex items-center justify-center">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-right space-y-2.5 text-sm">
+  <!-- نافذة معلومات المشروع الأكاديمية -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <h2 id="modal-title" class="modal-title">تطبيق مرسال للمراسلة الفورية (Mirsal)</h2>
+      <p class="modal-subtitle">مشروع تطبيقي في هندسة البرمجيات وتقنيات الويب</p>
+
+      <div class="info-box">
         <div>
-          <span class="text-xs text-slate-400 block">اسم التطبيق:</span>
-          <strong class="text-slate-900 font-bold">مرسال (Mirsal)</strong>
+          <span class="info-item-label">إعداد وتطوير:</span>
+          <span class="info-item-value">علي حسن هادي</span>
         </div>
         <div>
-          <span class="text-xs text-slate-400 block">إعداد وتطوير:</span>
-          <strong class="text-slate-900 font-bold">علي حسن هادي</strong>
+          <span class="info-item-label">القسم والكلية:</span>
+          <span class="info-item-value">قسم البرمجيات - كلية علوم الحاسوب وتكنولوجيا المعلومات</span>
         </div>
         <div>
-          <span class="text-xs text-slate-400 block">القسم والكلية:</span>
-          <span class="text-slate-700 font-medium">قسم البرمجيات - كلية علوم الحاسوب وتكنولوجيا المعلومات</span>
+          <span class="info-item-label">الجامعة:</span>
+          <span class="info-item-value highlight">جامعة واسط</span>
         </div>
         <div>
-          <span class="text-xs text-slate-400 block">الجامعة:</span>
-          <span class="text-brand-teal font-bold">جامعة واسط</span>
-        </div>
-        <div>
-          <span class="text-xs text-slate-400 block">التقنية المستخدمة:</span>
-          <span class="text-slate-700 font-medium">اتصال سحابي فوري عبر HTTPS / SSE</span>
+          <span class="info-item-label">المعمارية التقنية:</span>
+          <span class="info-item-value">HTTPS/SSE Real-Time Messaging + PWA</span>
         </div>
       </div>
-      <button
-        type="button"
-        id="close-info-btn"
-        class="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition"
-      >
-        إغلاق
-      </button>
+
+      <button type="button" id="close-info-btn" class="btn-dark">إغلاق</button>
     </div>
   </div>
 
   <!-- الإطار الرئيسي للتطبيق -->
-  <main class="w-full max-w-md bg-white sm:rounded-3xl sm:shadow-xl sm:shadow-slate-200/80 sm:border sm:border-slate-200/70 flex flex-col h-[100dvh] sm:h-[90dvh] overflow-hidden">
+  <main class="app-shell">
 
     <!-- ==================== 1. شاشة الدخول ==================== -->
-    <section id="login-screen" class="flex-1 flex flex-col justify-between p-6 overflow-y-auto">
-      <!-- زر معلومات المشروع في أعلى الشاشة -->
-      <div class="flex justify-between items-center">
-        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-          <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="conn-label">جاري الاتصال...</span>
-        </span>
-        <button
-          type="button"
-          id="open-info-login"
-          aria-label="معلومات المشروع"
-          class="p-2 rounded-xl text-slate-500 hover:text-brand-teal hover:bg-teal-50 transition"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    <section id="login-screen" class="login-screen">
+      <div class="login-top-bar">
+        <div id="server-pill" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="server-label">جاري فحص الخادم...</span>
+        </div>
+        <button type="button" id="open-info-login" class="icon-btn" aria-label="معلومات المشروع" title="معلومات المشروع">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
           </svg>
         </button>
       </div>
 
-      <!-- الشعار ونموذج الانضمام -->
-      <div class="my-auto py-4">
-        <div class="flex flex-col items-center text-center mb-7">
-          <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-brand-teal to-brand-indigo text-white flex items-center justify-center shadow-lg shadow-teal-900/15 mb-3.5">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+      <div class="login-center">
+        <div class="brand-header">
+          <div class="brand-logo">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
             </svg>
           </div>
-          <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">مرسال</h1>
-          <p class="text-sm text-slate-500 mt-1">تطبيق مراسلة فورية ثنائية</p>
+          <h1 class="brand-title">مرسال</h1>
+          <p class="brand-subtitle">تطبيق مراسلة فورية ثنائية</p>
         </div>
 
-        <form id="join-form" class="space-y-4">
-          <div>
-            <label for="user-name" class="block text-sm font-bold text-slate-700 mb-1.5">اسمك</label>
+        <form id="join-form">
+          <div class="form-group">
+            <label for="user-name" class="form-label">اسمك</label>
             <input
               type="text"
               id="user-name"
+              class="text-input"
               required
               maxlength="24"
               placeholder="أدخل اسمك هنا..."
-              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/25 focus:border-brand-teal transition text-base"
             />
           </div>
 
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="room-code" class="block text-sm font-bold text-slate-700">رمز الغرفة</label>
-              <button
-                type="button"
-                id="gen-code-btn"
-                class="text-xs font-bold text-brand-indigo hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-xl transition"
-              >
-                توليد رمز 4 أرقام
-              </button>
+          <div class="form-group">
+            <div class="label-row">
+              <label for="room-code" class="form-label">رمز الغرفة</label>
+              <button type="button" id="gen-code-btn" class="gen-btn">توليد رمز 4 أرقام</button>
             </div>
             <input
               type="text"
               id="room-code"
+              class="text-input code-input"
               inputmode="numeric"
               required
               maxlength="12"
               dir="ltr"
               placeholder="مثال: 4829"
-              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-center tracking-widest font-bold placeholder-slate-400 placeholder:font-normal placeholder:tracking-normal focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/25 focus:border-brand-teal transition text-lg"
             />
-            <p class="text-[11px] text-slate-400 mt-1.5 text-center">أدخل نفس رمز الغرفة في الهاتف الثاني للاتصال المباشر</p>
+            <p class="field-hint">أدخل نفس رمز الغرفة في الهاتف الثاني للاتصال المباشر</p>
           </div>
 
-          <button
-            type="submit"
-            id="join-btn"
-            class="w-full py-3.5 px-5 rounded-2xl bg-brand-teal hover:bg-brand-tealDark active:scale-[0.99] text-white font-bold text-base shadow-md shadow-teal-900/15 transition flex items-center justify-center gap-2 mt-2"
-          >
+          <button type="submit" class="primary-btn">
             <span>دخول الغرفة</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
           </button>
         </form>
       </div>
 
-      <!-- تذييل حقوق الطالب والجامعة -->
-      <footer class="pt-4 border-t border-slate-100 text-center">
-        <p class="text-xs font-bold text-slate-600">تطوير: علي حسن هادي • قسم البرمجيات - جامعة واسط</p>
+      <footer class="academic-footer">
+        تطوير: علي حسن هادي • قسم البرمجيات - جامعة واسط
       </footer>
     </section>
 
     <!-- ==================== 2. شاشة المحادثة ==================== -->
-    <section id="chat-screen" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-      <!-- الشريط العلوي الثابت -->
-      <header class="bg-white border-b border-slate-200/80 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-10">
-        <!-- معلومات الغرفة وحالة الطرف الثاني -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-teal to-brand-indigo text-white flex items-center justify-center font-extrabold text-base shrink-0 shadow-xs">
-            م
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs text-slate-500 font-medium">غرفة:</span>
-              <button
-                type="button"
-                id="copy-code-btn"
-                title="نسخ رمز الغرفة"
-                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-900 hover:text-brand-teal font-bold text-xs transition"
-              >
-                <span id="header-room-code" dir="ltr" class="tracking-wider">0000</span>
-                <span class="text-[11px] font-medium text-brand-teal">نسخ الرمز</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-brand-teal" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
+    <section id="chat-screen" class="chat-screen hidden">
+      <header class="chat-header">
+        <div class="header-right">
+          <div class="chat-avatar">م</div>
+          <div class="room-meta">
+            <div class="room-badge-row">
+              <span class="room-label">غرفة:</span>
+              <button type="button" id="copy-code-btn" class="copy-badge" title="نسخ رمز الغرفة">
+                <span id="header-room-code" dir="ltr">0000</span>
+                <span id="copy-label" class="copy-badge-action">نسخ</span>
               </button>
             </div>
-            <!-- حالة الاتصال في الغرفة -->
-            <div class="flex items-center gap-1.5 mt-0.5">
-              <span id="peer-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <p id="peer-status-text" class="text-xs text-slate-500 font-medium truncate">بانتظار انضمام الطرف الثاني...</p>
+            <div class="peer-status-row">
+              <span id="peer-dot" class="peer-dot"></span>
+              <span id="peer-status-text" class="peer-text">بانتظار الطرف الثاني...</span>
             </div>
           </div>
         </div>
 
-        <!-- أزرار المعلومات والخروج -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            id="open-info-chat"
-            aria-label="معلومات المشروع"
-            class="p-2 rounded-xl text-slate-500 hover:text-brand-indigo hover:bg-blue-50 transition"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <div class="header-actions">
+          <button type="button" id="open-info-chat" class="icon-btn" aria-label="معلومات المشروع" title="معلومات المشروع">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>
           </button>
-          <button
-            type="button"
-            id="leave-room-btn"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition"
-          >
-            مغادرة
-          </button>
+          <button type="button" id="leave-room-btn" class="leave-btn">مغادرة</button>
         </div>
       </header>
 
-      <!-- منطقة الرسائل القابلة للتمرير -->
-      <div id="messages-container" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 bg-[#F8FAFC] scroll-smooth">
-        <!-- رسالة توجيهية عند بدء الغرفة -->
-        <div id="empty-placeholder" class="my-auto flex flex-col items-center text-center px-6 py-8">
-          <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200/70 shadow-xs flex items-center justify-center text-brand-teal mb-3">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+      <div id="messages-container" class="messages-area">
+        <div id="empty-placeholder" class="empty-state">
+          <div class="empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg>
           </div>
-          <p class="text-sm font-bold text-slate-700">الغرفة جاهزة للمراسلة</p>
-          <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-            أعطِ رمز الغرفة <strong id="empty-room-hint" class="text-brand-indigo font-extrabold" dir="ltr"></strong> للطرف الثاني ليتمكن من الانضمام ومراسلتك فوراً.
+          <div class="empty-title">الغرفة جاهزة للمراسلة الفورية</div>
+          <p class="empty-desc">
+            شارك رمز الغرفة <strong id="empty-room-hint" dir="ltr" style="color:#1d4ed8;"></strong> مع الطرف الثاني لبدء المحادثة فوراً.
           </p>
         </div>
       </div>
 
-      <!-- شريط كتابة وإرسال الرسائل -->
-      <form id="message-form" class="p-2.5 sm:p-3 bg-white border-t border-slate-200/80 flex items-center gap-2 shrink-0">
+      <form id="message-form" class="composer-form">
         <input
           type="text"
           id="message-input"
+          class="composer-input"
           autocomplete="off"
           placeholder="اكتب رسالتك هنا..."
-          class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 border border-transparent focus:bg-white focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none transition"
         />
-        <button
-          type="submit"
-          id="send-btn"
-          aria-label="إرسال الرسالة"
-          class="h-11 w-11 rounded-full bg-brand-teal hover:bg-brand-tealDark active:scale-95 text-white font-bold shadow-sm transition flex items-center justify-center shrink-0"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 rotate-180" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+        <button type="submit" class="send-btn">
+          <span>إرسال</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
           </svg>
         </button>
       </form>
     </section>
+
   </main>
 
-  <!-- منطق الاتصال والمزامنة الفورية عبر بروتوكول HTTPS / SSE (ntfy.sh) -->
   <script>
-    // عنوان خادم المزامنة السحابية عبر المنفذ الآمن HTTPS 443
-    const NTFY_BASE = 'https://ntfy.sh';
-    const TOPIC_PREFIX = 'mirsal-uow-wasit-2026-room-';
+    (function () {
+      const NTFY_BASE = 'https://ntfy.sh';
+      const TOPIC_PREFIX = 'mirsal_uow_chat_v2_';
 
-    // توليد أو استرجاع معرف جلسة ثابت لكل تبويب/هاتف عبر sessionStorage
-    let sessionId = sessionStorage.getItem('mirsal_session_id');
-    if (!sessionId) {
-      sessionId = (typeof crypto !== 'undefined' && crypto.randomUUID)
-        ? crypto.randomUUID()
-        : 'dev_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
-      sessionStorage.setItem('mirsal_session_id', sessionId);
-    }
+      // معرف فريد للجلسة الحالية
+      let sessionId = sessionStorage.getItem('mirsal_session_id_v2');
+      if (!sessionId) {
+        sessionId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : 'uow_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        sessionStorage.setItem('mirsal_session_id_v2', sessionId);
+      }
 
-    // متغيرات حالة الغرفة والاتصال
-    let isServerOnline = false;
-    let healthRetryTimer = null;
-    let currentRoom = '';
-    let currentTopic = '';
-    let currentUserName = '';
+      // حالة التطبيق
+      let currentRoom = '';
+      let currentTopic = '';
+      let currentUserName = '';
+      let eventSource = null;
+      let pollTimer = null;
+      let presenceTimer = null;
+      let peerCheckTimer = null;
 
-    let eventSource = null;
-    let pollTimer = null;
-    let presenceTimer = null;
-    let peerCheckTimer = null;
+      let seenIds = new Set();
+      let messagesList = [];
+      let peerName = '';
+      let lastPeerSeen = 0;
 
-    let seenIds = new Set();
-    let messagesList = [];
-    let peerName = '';
-    let lastPeerSeen = 0;
+      // عناصر DOM
+      const loginScreen = document.getElementById('login-screen');
+      const chatScreen = document.getElementById('chat-screen');
+      const serverPill = document.getElementById('server-pill');
+      const serverLabel = document.getElementById('server-label');
 
-    // عناصر الواجهة
-    const loginScreen = document.getElementById('login-screen');
-    const chatScreen = document.getElementById('chat-screen');
-    const joinForm = document.getElementById('join-form');
-    const userNameInput = document.getElementById('user-name');
-    const roomCodeInput = document.getElementById('room-code');
-    const genCodeBtn = document.getElementById('gen-code-btn');
-    const connDot = document.getElementById('conn-dot');
-    const connLabel = document.getElementById('conn-label');
+      const joinForm = document.getElementById('join-form');
+      const userNameInput = document.getElementById('user-name');
+      const roomCodeInput = document.getElementById('room-code');
+      const genCodeBtn = document.getElementById('gen-code-btn');
 
-    const headerRoomCode = document.getElementById('header-room-code');
-    const copyCodeBtn = document.getElementById('copy-code-btn');
-    const peerDot = document.getElementById('peer-dot');
-    const peerStatusText = document.getElementById('peer-status-text');
-    const leaveRoomBtn = document.getElementById('leave-room-btn');
+      const headerRoomCode = document.getElementById('header-room-code');
+      const copyCodeBtn = document.getElementById('copy-code-btn');
+      const copyLabel = document.getElementById('copy-label');
+      const peerDot = document.getElementById('peer-dot');
+      const peerStatusText = document.getElementById('peer-status-text');
+      const leaveRoomBtn = document.getElementById('leave-room-btn');
 
-    const messagesContainer = document.getElementById('messages-container');
-    const emptyPlaceholder = document.getElementById('empty-placeholder');
-    const emptyRoomHint = document.getElementById('empty-room-hint');
-    const messageForm = document.getElementById('message-form');
-    const messageInput = document.getElementById('message-input');
+      const messagesContainer = document.getElementById('messages-container');
+      const emptyPlaceholder = document.getElementById('empty-placeholder');
+      const emptyRoomHint = document.getElementById('empty-room-hint');
+      const messageForm = document.getElementById('message-form');
+      const messageInput = document.getElementById('message-input');
 
-    const infoModal = document.getElementById('info-modal');
-    const openInfoLogin = document.getElementById('open-info-login');
-    const openInfoChat = document.getElementById('open-info-chat');
-    const closeInfoBtn = document.getElementById('close-info-btn');
+      const infoModal = document.getElementById('info-modal');
+      const openInfoLogin = document.getElementById('open-info-login');
+      const openInfoChat = document.getElementById('open-info-chat');
+      const closeInfoBtn = document.getElementById('close-info-btn');
 
-    const toast = document.getElementById('toast');
-    const toastMsg = document.getElementById('toast-msg');
-    const toastDot = document.getElementById('toast-dot');
-    let toastTimeout = null;
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastDot = document.getElementById('toast-dot');
+      let toastTimer = null;
 
-    // عرض إشعار مختصر للمستخدم
-    function showToast(text, isError = false) {
-      toastMsg.textContent = text;
-      toastDot.className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-teal-400'}`;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2400);
-    }
+      function showToast(text, isError) {
+        toastMsg.textContent = text;
+        toastDot.className = isError ? 'toast-dot error' : 'toast-dot';
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('hidden');
+        }, 2400);
+      }
 
-    // التحكم بنافذة معلومات المشروع
-    openInfoLogin.addEventListener('click', () => {
-      infoModal.classList.remove('hidden');
-      infoModal.classList.add('flex');
-    });
-    openInfoChat.addEventListener('click', () => {
-      infoModal.classList.remove('hidden');
-      infoModal.classList.add('flex');
-    });
-    closeInfoBtn.addEventListener('click', () => {
-      infoModal.classList.add('hidden');
-      infoModal.classList.remove('flex');
-    });
-    infoModal.addEventListener('click', (e) => {
-      if (e.target === infoModal) {
+      // فتح وإغلاق نافذة معلومات المشروع
+      function openModal() {
+        infoModal.classList.remove('hidden');
+      }
+      function closeModal() {
         infoModal.classList.add('hidden');
-        infoModal.classList.remove('flex');
       }
-    });
-
-    // تحديث شارة حالة الاتصال بالخادم في شاشة الدخول
-    function setServerStatus(online) {
-      isServerOnline = online;
-      if (online) {
-        connDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        connLabel.textContent = 'متصل بالخادم';
-        if (healthRetryTimer) {
-          clearInterval(healthRetryTimer);
-          healthRetryTimer = null;
-        }
-      } else {
-        connDot.className = 'w-2 h-2 rounded-full bg-rose-500';
-        connLabel.textContent = 'غير متصل بالإنترنت';
-        if (!healthRetryTimer) {
-          healthRetryTimer = setInterval(checkServerReachability, 3000);
-        }
-      }
-    }
-
-    // التحقق الفوري من الوصول إلى خادم المزامنة السحابية عبر HTTPS
-    async function checkServerReachability() {
-      if (!navigator.onLine) {
-        setServerStatus(false);
-        return;
-      }
-
-      const fallbackTimer = setTimeout(() => {
-        if (!isServerOnline && navigator.onLine) {
-          setServerStatus(true);
-        }
-      }, 1500);
-
-      try {
-        const res = await fetch(`${NTFY_BASE}/mirsal-wasit-healthcheck/json?poll=1&since=1m`, {
-          cache: 'no-store'
-        });
-        clearTimeout(fallbackTimer);
-        if (res.ok) {
-          setServerStatus(true);
-        } else {
-          setServerStatus(false);
-        }
-      } catch (err) {
-        clearTimeout(fallbackTimer);
-        setServerStatus(false);
-      }
-    }
-
-    window.addEventListener('online', checkServerReachability);
-    window.addEventListener('offline', () => setServerStatus(false));
-    checkServerReachability();
-
-    // توليد رمز غرفة عشوائي من 4 أرقام (1000 - 9999)
-    genCodeBtn.addEventListener('click', () => {
-      const code = Math.floor(1000 + Math.random() * 9000);
-      roomCodeInput.value = String(code);
-    });
-
-    // تحويل الطابع الزمني إلى صيغة ساعة:دقيقة (HH:MM)
-    function formatMessageTime(ts) {
-      if (!ts) return 'الآن';
-      const date = new Date(ts);
-      return date.toLocaleTimeString('ar-IQ', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
+      openInfoLogin.addEventListener('click', openModal);
+      openInfoChat.addEventListener('click', openModal);
+      closeInfoBtn.addEventListener('click', closeModal);
+      infoModal.addEventListener('click', function (e) {
+        if (e.target === infoModal) closeModal();
       });
-    }
 
-    // تنظيف النصوص لمنع حقن HTML
-    function sanitizeText(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    // تحديث شريط حالة الطرف الثاني في أعلى المحادثة
-    function refreshPeerStatusUI() {
-      const isPeerActive = peerName && (Date.now() - lastPeerSeen) <= 20000;
-      if (isPeerActive) {
-        peerDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        peerStatusText.textContent = `متصل في الغرفة: ${peerName}`;
-        peerStatusText.className = 'text-xs text-brand-teal font-bold truncate';
-      } else {
-        peerDot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        peerStatusText.textContent = 'بانتظار انضمام الطرف الثاني...';
-        peerStatusText.className = 'text-xs text-slate-500 font-medium truncate';
+      // فحص جاهزية خادم المراسلة فوراً (خلال أقل من ثانية)
+      function updateServerBadge(isReady) {
+        if (isReady) {
+          serverPill.className = 'status-pill online';
+          serverLabel.textContent = 'متصل بالخادم • جاهز';
+        } else {
+          serverPill.className = 'status-pill offline';
+          serverLabel.textContent = 'غير متصل بالإنترنت';
+        }
       }
-    }
 
-    // رسم فقاعات الرسائل في الشاشة مع التمرير التلقائي
-    function renderMessages() {
-      if (messagesList.length === 0) {
+      function checkServerHealth() {
+        if (!navigator.onLine) {
+          updateServerBadge(false);
+          return;
+        }
+        let settled = false;
+        const fastTimer = setTimeout(function () {
+          if (!settled && navigator.onLine) {
+            settled = true;
+            updateServerBadge(true);
+          }
+        }, 800);
+
+        fetch(NTFY_BASE + '/mirsal_health_ping/json?poll=1&since=1m', { cache: 'no-store' })
+          .then(function (res) {
+            clearTimeout(fastTimer);
+            settled = true;
+            updateServerBadge(res.ok);
+          })
+          .catch(function () {
+            clearTimeout(fastTimer);
+            if (!settled) {
+              settled = true;
+              updateServerBadge(navigator.onLine);
+            }
+          });
+      }
+
+      window.addEventListener('online', checkServerHealth);
+      window.addEventListener('offline', function () { updateServerBadge(false); });
+      checkServerHealth();
+
+      // توليد رمز غرفة من 4 أرقام
+      genCodeBtn.addEventListener('click', function () {
+        const code = Math.floor(1000 + Math.random() * 9000);
+        roomCodeInput.value = String(code);
+      });
+
+      function formatTime(ts) {
+        const date = ts ? new Date(ts) : new Date();
+        try {
+          return date.toLocaleTimeString('ar-IQ', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          });
+        } catch (e) {
+          const h = String(date.getHours()).padStart(2, '0');
+          const m = String(date.getMinutes()).padStart(2, '0');
+          return h + ':' + m;
+        }
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // تحديث مؤشر حضور الطرف الثاني
+      function updatePeerStatusUI() {
+        const active = peerName && (Date.now() - lastPeerSeen <= 22000);
+        if (active) {
+          peerDot.className = 'peer-dot connected';
+          peerStatusText.className = 'peer-text connected';
+          peerStatusText.textContent = 'متصل في الغرفة: ' + peerName;
+        } else {
+          peerDot.className = 'peer-dot';
+          peerStatusText.className = 'peer-text';
+          peerStatusText.textContent = 'بانتظار الطرف الثاني...';
+        }
+      }
+
+      // رسم الرسائل في الشاشة
+      function renderMessages() {
+        if (messagesList.length === 0) {
+          messagesContainer.innerHTML = '';
+          messagesContainer.appendChild(emptyPlaceholder);
+          emptyPlaceholder.classList.remove('hidden');
+          return;
+        }
+
+        emptyPlaceholder.classList.add('hidden');
+        messagesContainer.innerHTML = '';
+
+        messagesList.sort(function (a, b) {
+          return (a.time || 0) - (b.time || 0);
+        });
+
+        for (let i = 0; i < messagesList.length; i++) {
+          const msg = messagesList[i];
+          const isMine = msg.senderId === sessionId;
+
+          const row = document.createElement('div');
+          row.className = 'msg-row ' + (isMine ? 'mine' : 'theirs');
+
+          const ticks = isMine ? '<span>✓✓</span>' : '';
+          row.innerHTML =
+            '<span class="msg-sender">' + escapeHtml(msg.sender || 'مستخدم') + '</span>' +
+            '<div class="msg-bubble">' +
+              '<div class="msg-text">' + escapeHtml(msg.text) + '</div>' +
+              '<div class="msg-meta">' +
+                '<span dir="ltr">' + formatTime(msg.time) + '</span>' +
+                ticks +
+              '</div>' +
+            '</div>';
+
+          messagesContainer.appendChild(row);
+        }
+
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+
+      // معالجة الحزم الواردة ومنع التكرار
+      function handlePayload(data) {
+        if (!data || typeof data !== 'object' || !data.id) return;
+
+        if (data.senderId && data.senderId !== sessionId) {
+          if (data.sender) {
+            peerName = data.sender;
+          }
+          const pktTime = data.time || Date.now();
+          if (pktTime >= lastPeerSeen) {
+            lastPeerSeen = Date.now();
+          }
+          updatePeerStatusUI();
+        }
+
+        if (seenIds.has(data.id)) return;
+        seenIds.add(data.id);
+
+        if (data.type === 'msg' && data.text) {
+          messagesList.push(data);
+          renderMessages();
+        }
+      }
+
+      function parseNtfyLine(line) {
+        const clean = line.trim();
+        if (!clean) return;
+        try {
+          const wrapper = JSON.parse(clean);
+          if (wrapper.event === 'message' && wrapper.message) {
+            const payload = JSON.parse(wrapper.message);
+            handlePayload(payload);
+          }
+        } catch (e) {
+          // تجاهل رسائل النبض الفارغة
+        }
+      }
+
+      // إرسال البيانات عبر HTTPS POST
+      function publishPacket(topic, payload, retries) {
+        const maxAttempts = retries || 3;
+        let attempt = 0;
+
+        function trySend() {
+          attempt++;
+          return fetch(NTFY_BASE + '/' + topic, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          })
+            .then(function (res) {
+              if (res.ok) return true;
+              throw new Error('HTTP ' + res.status);
+            })
+            .catch(function () {
+              if (attempt < maxAttempts) {
+                return new Promise(function (resolve) {
+                  setTimeout(resolve, 600 * attempt);
+                }).then(trySend);
+              }
+              return false;
+            });
+        }
+
+        return trySend();
+      }
+
+      // إرسال إشارة حضور عند الدخول وكل 8 ثوانٍ
+      function sendPresence(packetType) {
+        if (!currentTopic || !currentUserName) return;
+        const pkt = {
+          id: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+          type: packetType || 'ping',
+          sender: currentUserName,
+          senderId: sessionId,
+          time: Date.now()
+        };
+        seenIds.add(pkt.id);
+        publishPacket(currentTopic, pkt, 1);
+      }
+
+      // الاستعلام الاحتياطي كل ثانيتين لضمان المزامنة على شبكات الموبايل
+      function pollRoom() {
+        if (!currentTopic) return;
+        fetch(NTFY_BASE + '/' + currentTopic + '/json?poll=1&since=all', { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) return '';
+            return res.text();
+          })
+          .then(function (body) {
+            if (!body) return;
+            const lines = body.split('\n');
+            for (let i = 0; i < lines.length; i++) {
+              parseNtfyLine(lines[i]);
+            }
+          })
+          .catch(function () {
+            // المحاولة القادمة ستعمل تلقائياً
+          });
+      }
+
+      function startRoomSync(cleanCode) {
+        currentRoom = cleanCode;
+        currentTopic = TOPIC_PREFIX + cleanCode;
+        seenIds.clear();
+        messagesList = [];
+        peerName = '';
+        lastPeerSeen = 0;
+
+        updatePeerStatusUI();
+        renderMessages();
+
+        // 1. البث المباشر SSE
+        try {
+          eventSource = new EventSource(NTFY_BASE + '/' + currentTopic + '/sse?since=all');
+          eventSource.onmessage = function (ev) {
+            if (ev && ev.data) {
+              parseNtfyLine(ev.data);
+            }
+          };
+        } catch (e) {
+          // الاعتماد على الاستعلام الاحتياطي في حال تعذر SSE
+        }
+
+        // 2. المزامنة الاحتياطية كل ثانيتين
+        pollRoom();
+        pollTimer = setInterval(pollRoom, 2000);
+
+        // 3. إشارة الانضمام والحضور الدوري كل 8 ثوانٍ
+        sendPresence('join');
+        presenceTimer = setInterval(function () {
+          sendPresence('ping');
+        }, 8000);
+
+        // 4. فحص دوري لحالة اتصال الطرف الثاني
+        peerCheckTimer = setInterval(updatePeerStatusUI, 3000);
+      }
+
+      function stopRoomSync() {
+        if (eventSource) {
+          eventSource.close();
+          eventSource = null;
+        }
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+        if (presenceTimer) {
+          clearInterval(presenceTimer);
+          presenceTimer = null;
+        }
+        if (peerCheckTimer) {
+          clearInterval(peerCheckTimer);
+          peerCheckTimer = null;
+        }
+        currentRoom = '';
+        currentTopic = '';
+        seenIds.clear();
+        messagesList = [];
+        peerName = '';
+        lastPeerSeen = 0;
+      }
+
+      // دخول الغرفة
+      joinForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const nameVal = userNameInput.value.trim();
+        const cleanCode = roomCodeInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+
+        if (!nameVal || !cleanCode) {
+          showToast('يرجى إدخال الاسم ورمز الغرفة', true);
+          return;
+        }
+
+        currentUserName = nameVal;
+        headerRoomCode.textContent = cleanCode;
+        emptyRoomHint.textContent = cleanCode;
+
+        loginScreen.classList.add('hidden');
+        chatScreen.classList.remove('hidden');
+
+        startRoomSync(cleanCode);
+        messageInput.focus();
+      });
+
+      // إرسال رسالة
+      messageForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!currentTopic) return;
+
+        const text = messageInput.value.trim();
+        if (!text) return;
+
+        messageInput.value = '';
+        messageInput.focus();
+
+        const msgObj = {
+          id: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+          type: 'msg',
+          sender: currentUserName,
+          senderId: sessionId,
+          text: text,
+          time: Date.now()
+        };
+
+        // عرض فوري للرسالة في شاشة المرسل
+        seenIds.add(msgObj.id);
+        messagesList.push(msgObj);
+        renderMessages();
+
+        publishPacket(currentTopic, msgObj, 3).then(function (ok) {
+          if (!ok) {
+            showToast('تعذر إرسال الرسالة، تحقق من الإنترنت', true);
+          }
+        });
+      });
+
+      // نسخ رمز الغرفة بضغطة واحدة
+      copyCodeBtn.addEventListener('click', function () {
+        const temp = document.createElement('input');
+        temp.value = currentRoom;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          copyLabel.textContent = 'تم النسخ!';
+          showToast('تم نسخ رمز الغرفة: ' + currentRoom, false);
+          setTimeout(function () {
+            copyLabel.textContent = 'نسخ';
+          }, 2000);
+        } catch (err) {
+          showToast('تعذر النسخ التلقائي', true);
+        }
+        document.body.removeChild(temp);
+      });
+
+      // مغادرة الغرفة
+      leaveRoomBtn.addEventListener('click', function () {
+        stopRoomSync();
         messagesContainer.innerHTML = '';
         messagesContainer.appendChild(emptyPlaceholder);
         emptyPlaceholder.classList.remove('hidden');
-        return;
-      }
 
-      emptyPlaceholder.classList.add('hidden');
-      messagesContainer.innerHTML = '';
-
-      // ترتيب الرسائل تصاعدياً حسب وقت الإرسال
-      messagesList.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-
-      messagesList.forEach((msg) => {
-        const isMine = msg.senderId === sessionId;
-
-        // في تخطيط RTL: self-start على اليمين (المرسل)، self-end على اليسار (المستقبل)
-        const row = document.createElement('div');
-        row.className = `flex flex-col max-w-[82%] ${isMine ? 'self-start items-start' : 'self-end items-end'}`;
-
-        const bubbleStyle = isMine
-          ? 'bg-brand-teal text-white rounded-2xl rounded-tr-xs shadow-xs'
-          : 'bg-white text-slate-800 border border-slate-200/80 rounded-2xl rounded-tl-xs shadow-xs';
-
-        const timeStyle = isMine ? 'text-teal-100' : 'text-slate-400';
-        const ticks = isMine ? '<span class="mr-1 font-bold">✓✓</span>' : '';
-
-        row.innerHTML = `
-          <span class="text-[11px] font-bold text-slate-500 mb-1 px-1">${sanitizeText(msg.senderName || 'مستخدم')}</span>
-          <div class="px-3.5 py-2.5 ${bubbleStyle} break-words">
-            <p class="text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap">${sanitizeText(msg.text)}</p>
-            <div class="flex items-center justify-end gap-1 text-[10px] ${timeStyle} mt-1">
-              <span dir="ltr">${formatMessageTime(msg.ts)}</span>
-              ${ticks}
-            </div>
-          </div>
-        `;
-        messagesContainer.appendChild(row);
+        chatScreen.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
       });
 
-      messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }
-
-    // معالجة أي حزمة بيانات واردة (رسالة أو إشارة حضور) ومنع التكرار
-    function processIncomingPayload(payload) {
-      if (!payload || typeof payload !== 'object' || !payload.id) return;
-
-      // تحديث حالة حضور الطرف الثاني عند وصول أي رسالة أو إشارة حضور منه
-      if (payload.senderId && payload.senderId !== sessionId) {
-        if (payload.senderName) {
-          peerName = payload.senderName;
-        }
-        if (payload.ts && payload.ts > lastPeerSeen) {
-          lastPeerSeen = payload.ts;
-        }
-        refreshPeerStatusUI();
-      }
-
-      if (seenIds.has(payload.id)) return;
-      seenIds.add(payload.id);
-
-      if (payload.type === 'msg' && payload.text) {
-        messagesList.push(payload);
-        renderMessages();
-      }
-    }
-
-    // تحليل سطر JSON وارد من ntfy
-    function handleNtfyLine(rawLine) {
-      const trimmed = rawLine.trim();
-      if (!trimmed) return;
-      try {
-        const envelope = JSON.parse(trimmed);
-        if (envelope.event === 'message' && envelope.message) {
-          const payload = JSON.parse(envelope.message);
-          processIncomingPayload(payload);
-        }
-      } catch (err) {
-        // تجاهل أسطر نبض الاتصال الفارغة أو غير المكتملة
-      }
-    }
-
-    // إرسال حزمة JSON عبر HTTPS POST مع إعادة المحاولة التلقائية عند التعثر
-    async function publishPayload(topic, payload, retries = 3) {
-      for (let attempt = 1; attempt <= retries; attempt++) {
-        try {
-          const res = await fetch(`${NTFY_BASE}/${topic}`, {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          });
-          if (res.ok) return true;
-        } catch (err) {
-          if (attempt === retries) {
-            console.error('Failed to publish payload:', err);
-          } else {
-            await new Promise((r) => setTimeout(r, 700 * attempt));
-          }
-        }
-      }
-      return false;
-    }
-
-    // إرسال إشارة حضور دورية للطرف الثاني
-    function sendPresencePing() {
-      if (!currentTopic || !currentUserName) return;
-      const pingPayload = {
-        id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-        type: 'presence',
-        senderId: sessionId,
-        senderName: currentUserName,
-        ts: Date.now()
-      };
-      seenIds.add(pingPayload.id);
-      publishPayload(currentTopic, pingPayload, 1);
-    }
-
-    // الاستعلام الاحتياطي كل ثانيتين لضمان وصول الرسائل على جميع شبكات الموبايل
-    async function pollRoomMessages() {
-      if (!currentTopic) return;
-      try {
-        const res = await fetch(`${NTFY_BASE}/${currentTopic}/json?poll=1&since=1h`, {
-          cache: 'no-store'
-        });
-        if (!res.ok) return;
-        const text = await res.text();
-        const lines = text.split('\n');
-        for (const line of lines) {
-          handleNtfyLine(line);
-        }
-      } catch (err) {
-        // سيستمر الاستعلام في الدورة التالية تلقائياً
-      }
-    }
-
-    // بدء الاتصال الفوري بالغرفة (SSE + Polling + Presence)
-    function connectToRoom(cleanRoom) {
-      currentRoom = cleanRoom;
-      currentTopic = `${TOPIC_PREFIX}${cleanRoom}`;
-      seenIds.clear();
-      messagesList = [];
-      peerName = '';
-      lastPeerSeen = 0;
-
-      refreshPeerStatusUI();
-      renderMessages();
-
-      // 1. فتح قناة التدفق المباشر SSE لاستقبال الرسائل لحظياً
-      try {
-        eventSource = new EventSource(`${NTFY_BASE}/${currentTopic}/sse?since=all`);
-        eventSource.onmessage = (event) => {
-          if (event && event.data) {
-            handleNtfyLine(event.data);
-          }
-        };
-      } catch (err) {
-        console.error('SSE initialization error:', err);
-      }
-
-      // 2. تشغيل المزامنة الاحتياطية كل ثانيتين
-      pollRoomMessages();
-      pollTimer = setInterval(pollRoomMessages, 2000);
-
-      // 3. إرسال إشارة حضور فورية ثم كل 8 ثوانٍ
-      sendPresencePing();
-      presenceTimer = setInterval(sendPresencePing, 8000);
-
-      // 4. فحص دوري لحالة اتصال الطرف الثاني كل 3 ثوانٍ
-      peerCheckTimer = setInterval(refreshPeerStatusUI, 3000);
-    }
-
-    // إغلاق جميع مؤقتات وقنوات الغرفة عند المغادرة
-    function disconnectFromRoom() {
-      if (eventSource) {
-        eventSource.close();
-        eventSource = null;
-      }
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-      if (presenceTimer) {
-        clearInterval(presenceTimer);
-        presenceTimer = null;
-      }
-      if (peerCheckTimer) {
-        clearInterval(peerCheckTimer);
-        peerCheckTimer = null;
-      }
-      currentRoom = '';
-      currentTopic = '';
-      seenIds.clear();
-      messagesList = [];
-      peerName = '';
-      lastPeerSeen = 0;
-    }
-
-    // الانضمام للغرفة
-    joinForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const nameVal = userNameInput.value.trim();
-      const rawCode = roomCodeInput.value.trim();
-      const cleanCode = rawCode.replace(/[^a-zA-Z0-9_-]/g, '');
-
-      if (!nameVal || !cleanCode) {
-        showToast('يرجى إدخال الاسم ورمز الغرفة', true);
-        return;
-      }
-
-      currentUserName = nameVal;
-      headerRoomCode.textContent = cleanCode;
-      emptyRoomHint.textContent = cleanCode;
-
-      loginScreen.classList.add('hidden');
-      chatScreen.classList.remove('hidden');
-      chatScreen.classList.add('flex');
-
-      connectToRoom(cleanCode);
-      messageInput.focus();
-    });
-
-    // إرسال رسالة جديدة مع العرض الفوري (Optimistic UI)
-    messageForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentTopic) return;
-
-      const text = messageInput.value.trim();
-      if (!text) return;
-
-      messageInput.value = '';
-      messageInput.focus();
-
-      const msgPayload = {
-        id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-        type: 'msg',
-        senderId: sessionId,
-        senderName: currentUserName,
-        text,
-        ts: Date.now()
-      };
-
-      // عرض الرسالة فوراً في شاشة المرسل قبل اكتمال الإرسال
-      seenIds.add(msgPayload.id);
-      messagesList.push(msgPayload);
-      renderMessages();
-
-      const sent = await publishPayload(currentTopic, msgPayload, 3);
-      if (!sent) {
-        showToast('تعذر إرسال الرسالة، تحقق من اتصال الإنترنت', true);
-      }
-    });
-
-    // نسخ رمز الغرفة بضغطة واحدة
-    copyCodeBtn.addEventListener('click', () => {
-      const temp = document.createElement('input');
-      temp.value = currentRoom;
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showToast(`تم نسخ رمز الغرفة: ${currentRoom}`);
-      } catch {
-        showToast('تعذر النسخ التلقائي', true);
-      }
-      document.body.removeChild(temp);
-    });
-
-    // مغادرة الغرفة والعودة لشاشة الدخول
-    leaveRoomBtn.addEventListener('click', () => {
-      disconnectFromRoom();
-      messagesContainer.innerHTML = '';
-      messagesContainer.appendChild(emptyPlaceholder);
-      emptyPlaceholder.classList.remove('hidden');
-
-      chatScreen.classList.add('hidden');
-      chatScreen.classList.remove('flex');
-      loginScreen.classList.remove('hidden');
-    });
-
-    window.addEventListener('beforeunload', () => {
-      disconnectFromRoom();
-    });
+      window.addEventListener('beforeunload', stopRoomSync);
+    })();
   </script>
 </body>
 </html>
