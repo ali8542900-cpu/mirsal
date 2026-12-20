@@ -97,12 +97,13 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 100;
-      background: rgba(30, 34, 53, 0.94);
+      max-width: min(92vw, 420px);
+      background: rgba(30, 34, 53, 0.95);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: #ffffff;
       padding: 10px 18px;
-      border-radius: 999px;
+      border-radius: 18px;
       font-size: 13px;
       font-weight: 600;
       display: flex;
@@ -110,6 +111,7 @@
       gap: 8px;
       box-shadow: 0 12px 28px rgba(30, 34, 53, 0.22);
       animation: fadeSlideDown 0.22s ease-out;
+      text-align: center;
     }
 
     .toast-dot {
@@ -117,6 +119,7 @@
       height: 8px;
       border-radius: 50%;
       background-color: #a5b4fc;
+      flex-shrink: 0;
     }
 
     .toast-dot.error {
@@ -249,7 +252,6 @@
       background: linear-gradient(160deg, #f6f8ff 0%, #f3efff 52%, #f8fafe 100%);
     }
 
-    /* إضاءات خلفية هادئة */
     .login-screen::before,
     .login-screen::after {
       content: "";
@@ -291,13 +293,14 @@
       gap: 7px;
       padding: 6px 13px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       background-color: var(--warning-bg);
       color: var(--warning);
       border: 1px solid var(--warning-border);
       box-shadow: 0 2px 10px rgba(30, 34, 53, 0.04);
       transition: all 0.25s ease;
+      cursor: pointer;
     }
 
     .status-pill.online {
@@ -322,6 +325,7 @@
       height: 8px;
       border-radius: 50%;
       background-color: currentColor;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -337,6 +341,7 @@
       cursor: pointer;
       box-shadow: 0 2px 10px rgba(30, 34, 53, 0.04);
       transition: all 0.18s ease;
+      flex-shrink: 0;
     }
 
     .icon-btn:hover {
@@ -672,7 +677,7 @@
       background-color: #ffe4e6;
     }
 
-    /* منطقة الرسائل بخلفية منقطة ناعمة */
+    /* منطقة الرسائل */
     .messages-area {
       flex: 1;
       overflow-y: auto;
@@ -733,7 +738,6 @@
       animation: msgFadeIn 0.22s ease-out;
     }
 
-    /* في اتجاه RTL: flex-start يمين الشاشة للمرسل، و flex-end يسار الشاشة للمستقبل */
     .msg-row.mine {
       align-self: flex-start;
       align-items: flex-start;
@@ -784,7 +788,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 4px;
+      gap: 5px;
       font-size: 10.5px;
       margin-top: 4px;
     }
@@ -795,6 +799,11 @@
 
     .msg-row.theirs .msg-meta {
       color: #94a3b8;
+    }
+
+    .msg-tick.failed {
+      color: #fecdd3;
+      font-weight: 800;
     }
 
     /* شريط الإرسال السفلي */
@@ -902,7 +911,7 @@
     <!-- ==================== 1. شاشة الدخول ==================== -->
     <section id="login-screen" class="login-screen">
       <div class="login-top-bar">
-        <div id="server-pill" class="status-pill">
+        <div id="server-pill" class="status-pill" title="اضغط لإعادة فحص الخادم">
           <span class="status-dot"></span>
           <span id="server-label">جاري فحص الخادم...</span>
         </div>
@@ -1058,8 +1067,13 @@
       let currentUserName = '';
       let eventSource = null;
       let pollTimer = null;
+      let pollInFlight = false;
+      let sseOpen = false;
       let presenceTimer = null;
       let peerCheckTimer = null;
+      let lastServerUnix = 0;
+      let lastPingSent = 0;
+      let lastPollWarn = 0;
 
       let seenIds = new Set();
       let messagesList = [];
@@ -1108,16 +1122,39 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toast.classList.add('hidden');
-        }, 2400);
+        }, isError ? 3600 : 2400);
+      }
+
+      function fetchWithTimeout(url, options, timeoutMs) {
+        if (typeof AbortController === 'undefined') {
+          return fetch(url, options);
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(function () {
+          controller.abort();
+        }, timeoutMs || 7000);
+        const opts = Object.assign({}, options || {}, { signal: controller.signal });
+        return fetch(url, opts).then(
+          function (res) {
+            clearTimeout(timer);
+            return res;
+          },
+          function (err) {
+            clearTimeout(timer);
+            throw err;
+          }
+        );
+      }
+
+      function normalizeDigits(str) {
+        return String(str || '')
+          .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+          .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); });
       }
 
       // فتح وإغلاق نافذة معلومات المشروع
-      function openModal() {
-        infoModal.classList.remove('hidden');
-      }
-      function closeModal() {
-        infoModal.classList.add('hidden');
-      }
+      function openModal() { infoModal.classList.remove('hidden'); }
+      function closeModal() { infoModal.classList.add('hidden'); }
       openInfoLogin.addEventListener('click', openModal);
       openInfoChat.addEventListener('click', openModal);
       closeInfoBtn.addEventListener('click', closeModal);
@@ -1125,47 +1162,57 @@
         if (e.target === infoModal) closeModal();
       });
 
-      // فحص جاهزية خادم المراسلة فوراً
-      function updateServerBadge(isReady) {
-        if (isReady) {
+      // فحص حقيقي لخادم المراسلة (بدون إخفاء الأعطال أو إظهار اتصال وهمي)
+      function updateServerBadge(state, text) {
+        if (state === 'online') {
           serverPill.className = 'status-pill online';
-          serverLabel.textContent = 'متصل بالخادم • جاهز';
-        } else {
+        } else if (state === 'offline') {
           serverPill.className = 'status-pill offline';
-          serverLabel.textContent = 'غير متصل بالإنترنت';
+        } else {
+          serverPill.className = 'status-pill';
         }
+        serverLabel.textContent = text;
       }
 
       function checkServerHealth() {
         if (!navigator.onLine) {
-          updateServerBadge(false);
+          updateServerBadge('offline', 'لا يوجد إنترنت على الجهاز');
           return;
         }
-        let settled = false;
-        const fastTimer = setTimeout(function () {
-          if (!settled && navigator.onLine) {
-            settled = true;
-            updateServerBadge(true);
-          }
-        }, 800);
+        updateServerBadge('checking', 'جاري فحص الخادم...');
+        const chkTopic = 'mirsal_chk_' + sessionId.slice(0, 8);
 
-        fetch(NTFY_BASE + '/mirsal_health_ping/json?poll=1&since=1m', { cache: 'no-store' })
+        fetchWithTimeout(NTFY_BASE + '/' + chkTopic + '/json?poll=1&since=1m', { cache: 'no-store' }, 6000)
           .then(function (res) {
-            clearTimeout(fastTimer);
-            settled = true;
-            updateServerBadge(res.ok);
+            if (res.ok) {
+              updateServerBadge('online', 'متصل بالخادم • جاهز');
+            } else if (res.status === 429) {
+              updateServerBadge('offline', 'تجاوز حد الطلبات (429)');
+            } else {
+              updateServerBadge('offline', 'خطأ بالخادم (HTTP ' + res.status + ')');
+            }
           })
-          .catch(function () {
-            clearTimeout(fastTimer);
-            if (!settled) {
-              settled = true;
-              updateServerBadge(navigator.onLine);
+          .catch(function (err) {
+            if (!navigator.onLine) {
+              updateServerBadge('offline', 'لا يوجد إنترنت على الجهاز');
+            } else if (err && err.name === 'AbortError') {
+              updateServerBadge('offline', 'انتهت مهلة الخادم (بطيء أو محجوب)');
+            } else {
+              updateServerBadge('offline', 'تعذر الوصول للخادم (قد يكون محجوباً)');
             }
           });
       }
 
-      window.addEventListener('online', checkServerHealth);
-      window.addEventListener('offline', function () { updateServerBadge(false); });
+      serverPill.addEventListener('click', checkServerHealth);
+      window.addEventListener('online', function () {
+        checkServerHealth();
+        if (currentTopic) {
+          pollRoom();
+        }
+      });
+      window.addEventListener('offline', function () {
+        updateServerBadge('offline', 'لا يوجد إنترنت على الجهاز');
+      });
       checkServerHealth();
 
       // توليد رمز غرفة من 4 أرقام
@@ -1195,9 +1242,9 @@
         return div.innerHTML;
       }
 
-      // تحديث مؤشر حضور الطرف الثاني
+      // تحديث مؤشر حضور الطرف الثاني اعتماداً على توقيت الخادم الفعلي
       function updatePeerStatusUI() {
-        const active = peerName && (Date.now() - lastPeerSeen <= 22000);
+        const active = peerName && lastPeerSeen > 0 && (Date.now() - lastPeerSeen <= 115000);
         if (active) {
           peerDot.className = 'peer-dot connected';
           peerStatusText.className = 'peer-text connected';
@@ -1206,6 +1253,30 @@
           peerDot.className = 'peer-dot';
           peerStatusText.className = 'peer-text';
           peerStatusText.textContent = 'بانتظار الطرف الثاني...';
+        }
+      }
+
+      function updateMessageTick(msgId, status) {
+        for (let i = 0; i < messagesList.length; i++) {
+          if (messagesList[i].id === msgId) {
+            messagesList[i].status = status;
+            break;
+          }
+        }
+        const row = messagesContainer.querySelector('[data-msg-id="' + msgId + '"]');
+        if (!row) return;
+        const tickEl = row.querySelector('.msg-tick');
+        if (!tickEl) return;
+
+        if (status === 'failed') {
+          tickEl.className = 'msg-tick failed';
+          tickEl.textContent = 'فشل!';
+        } else if (status === 'sending') {
+          tickEl.className = 'msg-tick';
+          tickEl.textContent = '⏳';
+        } else {
+          tickEl.className = 'msg-tick';
+          tickEl.textContent = '✓✓';
         }
       }
 
@@ -1233,15 +1304,26 @@
 
           const row = document.createElement('div');
           row.className = 'msg-row ' + (isMine ? 'mine' : 'theirs') + (isNew ? ' animate' : '');
+          row.setAttribute('data-msg-id', msg.id);
 
-          const ticks = isMine ? '<span>✓✓</span>' : '';
+          let tickHtml = '';
+          if (isMine) {
+            if (msg.status === 'failed') {
+              tickHtml = '<span class="msg-tick failed">فشل!</span>';
+            } else if (msg.status === 'sending') {
+              tickHtml = '<span class="msg-tick">⏳</span>';
+            } else {
+              tickHtml = '<span class="msg-tick">✓✓</span>';
+            }
+          }
+
           row.innerHTML =
             '<span class="msg-sender">' + escapeHtml(msg.sender || 'مستخدم') + '</span>' +
             '<div class="msg-bubble">' +
               '<div class="msg-text">' + escapeHtml(msg.text) + '</div>' +
               '<div class="msg-meta">' +
                 '<span dir="ltr">' + formatTime(msg.time) + '</span>' +
-                ticks +
+                tickHtml +
               '</div>' +
             '</div>';
 
@@ -1253,24 +1335,32 @@
       }
 
       // معالجة الحزم الواردة ومنع التكرار
-      function handlePayload(data) {
+      function handlePayload(data, serverTs) {
         if (!data || typeof data !== 'object' || !data.id) return;
+        const ts = serverTs || data.time || Date.now();
 
         if (data.senderId && data.senderId !== sessionId) {
-          if (data.sender) {
-            peerName = data.sender;
+          if (data.type === 'leave') {
+            if (ts >= lastPeerSeen) {
+              peerName = '';
+              lastPeerSeen = 0;
+              updatePeerStatusUI();
+            }
+          } else if (ts >= lastPeerSeen) {
+            if (data.sender) {
+              peerName = data.sender;
+            }
+            lastPeerSeen = ts;
+            updatePeerStatusUI();
           }
-          const pktTime = data.time || Date.now();
-          if (pktTime >= lastPeerSeen) {
-            lastPeerSeen = Date.now();
-          }
-          updatePeerStatusUI();
         }
 
         if (seenIds.has(data.id)) return;
         seenIds.add(data.id);
 
         if (data.type === 'msg' && data.text) {
+          data.time = ts;
+          data.status = 'sent';
           messagesList.push(data);
           renderMessages();
         }
@@ -1282,44 +1372,84 @@
         try {
           const wrapper = JSON.parse(clean);
           if (wrapper.event === 'message' && wrapper.message) {
+            const hasUnix = typeof wrapper.time === 'number' && wrapper.time > 0;
+            if (hasUnix && wrapper.time > lastServerUnix) {
+              lastServerUnix = wrapper.time;
+            }
+            const serverTs = hasUnix ? wrapper.time * 1000 : Date.now();
             const payload = JSON.parse(wrapper.message);
-            handlePayload(payload);
+            handlePayload(payload, serverTs);
           }
         } catch (e) {
           // تجاهل رسائل النبض الفارغة
         }
       }
 
-      // إرسال البيانات عبر HTTPS POST
-      function publishPacket(topic, payload, retries) {
-        const maxAttempts = retries || 3;
+      // إرسال البيانات عبر HTTPS POST مع إرجاع السبب الفعلي عند الفشل
+      function publishPacket(topic, payload, retries, keepalive) {
+        const maxAttempts = retries || 2;
         let attempt = 0;
 
         function trySend() {
           attempt++;
-          return fetch(NTFY_BASE + '/' + topic, {
+          const reqOpts = {
             method: 'POST',
             body: JSON.stringify(payload)
-          })
+          };
+          if (keepalive) {
+            reqOpts.keepalive = true;
+          }
+
+          return fetchWithTimeout(NTFY_BASE + '/' + topic, reqOpts, 8000)
             .then(function (res) {
-              if (res.ok) return true;
-              throw new Error('HTTP ' + res.status);
-            })
-            .catch(function () {
-              if (attempt < maxAttempts) {
+              if (res.ok) {
+                return { ok: true, status: res.status };
+              }
+              if (res.status === 429 || res.status === 403 || res.status === 400) {
+                return { ok: false, status: res.status, error: 'http' };
+              }
+              if (attempt < maxAttempts && navigator.onLine) {
                 return new Promise(function (resolve) {
-                  setTimeout(resolve, 600 * attempt);
+                  setTimeout(resolve, 900 * attempt);
                 }).then(trySend);
               }
-              return false;
+              return { ok: false, status: res.status, error: 'http' };
+            })
+            .catch(function (err) {
+              if (attempt < maxAttempts && navigator.onLine && !keepalive) {
+                return new Promise(function (resolve) {
+                  setTimeout(resolve, 900 * attempt);
+                }).then(trySend);
+              }
+              return {
+                ok: false,
+                status: null,
+                error: (err && err.name === 'AbortError') ? 'timeout' : 'network'
+              };
             });
         }
 
         return trySend();
       }
 
-      // إرسال إشارة حضور عند الدخول وكل 8 ثوانٍ
-      function sendPresence(packetType) {
+      function formatSendError(result) {
+        if (!navigator.onLine) {
+          return 'لا يوجد اتصال بالإنترنت على الجهاز';
+        }
+        if (result && result.status === 429) {
+          return 'الخادم أوقف الطلبات مؤقتاً (429) — انتظر دقيقة';
+        }
+        if (result && result.status) {
+          return 'فشل الإرسال — خطأ خادم (HTTP ' + result.status + ')';
+        }
+        if (result && result.error === 'timeout') {
+          return 'انتهت مهلة الاتصال بخادم المراسلة (ntfy.sh)';
+        }
+        return 'تعذر الوصول لخادم المراسلة — قد يكون محجوباً';
+      }
+
+      // إرسال إشارة حضور خفيفة (join / ping / leave)
+      function sendPresence(packetType, keepalive) {
         if (!currentTopic || !currentUserName) return;
         const pkt = {
           id: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
@@ -1329,74 +1459,127 @@
           time: Date.now()
         };
         seenIds.add(pkt.id);
-        publishPacket(currentTopic, pkt, 1);
+        lastPingSent = Date.now();
+        publishPacket(currentTopic, pkt, 1, Boolean(keepalive));
       }
 
-      // الاستعلام الاحتياطي كل ثانيتين لضمان المزامنة على شبكات الموبايل
+      function warnPollFailure(message) {
+        if (Date.now() - lastPollWarn >= 30000) {
+          lastPollWarn = Date.now();
+          showToast(message, true);
+        }
+      }
+
+      // جلب الرسائل الجديدة فقط (بدلاً من إعادة تحميل كل السجل كل ثانيتين)
       function pollRoom() {
-        if (!currentTopic) return;
-        fetch(NTFY_BASE + '/' + currentTopic + '/json?poll=1&since=all', { cache: 'no-store' })
+        if (!currentTopic || pollInFlight || !navigator.onLine) return;
+        const myTopic = currentTopic;
+        const sinceParam = lastServerUnix > 0 ? String(Math.max(0, lastServerUnix - 2)) : '12h';
+        pollInFlight = true;
+
+        fetchWithTimeout(
+          NTFY_BASE + '/' + myTopic + '/json?poll=1&since=' + sinceParam,
+          { cache: 'no-store' },
+          7000
+        )
           .then(function (res) {
-            if (!res.ok) return '';
+            if (!res.ok) {
+              if (res.status === 429) {
+                warnPollFailure('تم الوصول لحد الطلبات على الخادم (429) — انتظر دقيقة');
+              }
+              return '';
+            }
             return res.text();
           })
           .then(function (body) {
-            if (!body) return;
+            if (!body || myTopic !== currentTopic) return;
             const lines = body.split('\n');
             for (let i = 0; i < lines.length; i++) {
               parseNtfyLine(lines[i]);
             }
           })
           .catch(function () {
-            // المحاولة القادمة ستعمل تلقائياً
+            // المحاولة المجدولة القادمة ستعمل تلقائياً
+          })
+          .then(function () {
+            pollInFlight = false;
           });
+      }
+
+      function scheduleNextPoll() {
+        if (pollTimer) {
+          clearTimeout(pollTimer);
+          pollTimer = null;
+        }
+        if (!currentTopic) return;
+        const delay = sseOpen ? 30000 : 10000;
+        pollTimer = setTimeout(function () {
+          pollRoom();
+          scheduleNextPoll();
+        }, delay);
       }
 
       function startRoomSync(cleanCode) {
         currentRoom = cleanCode;
-        currentTopic = TOPIC_PREFIX + cleanCode;
+        currentTopic = TOPIC_PREFIX + cleanCode.toLowerCase();
         seenIds.clear();
         messagesList = [];
         renderedCount = 0;
         peerName = '';
         lastPeerSeen = 0;
+        lastServerUnix = 0;
+        lastPollWarn = 0;
+        sseOpen = false;
+        pollInFlight = false;
 
         updatePeerStatusUI();
         renderMessages();
 
-        // 1. البث المباشر SSE
+        // 1. البث المباشر SSE (يرسل آخر 12 ساعة ثم يستقبل فورياً)
         try {
-          eventSource = new EventSource(NTFY_BASE + '/' + currentTopic + '/sse?since=all');
+          eventSource = new EventSource(NTFY_BASE + '/' + currentTopic + '/sse?since=12h');
+          eventSource.onopen = function () {
+            sseOpen = true;
+            scheduleNextPoll();
+          };
           eventSource.onmessage = function (ev) {
             if (ev && ev.data) {
               parseNtfyLine(ev.data);
             }
           };
+          eventSource.onerror = function () {
+            sseOpen = false;
+            scheduleNextPoll();
+          };
         } catch (e) {
-          // الاعتماد على الاستعلام الاحتياطي في حال تعذر SSE
+          sseOpen = false;
         }
 
-        // 2. المزامنة الاحتياطية كل ثانيتين
-        pollRoom();
-        pollTimer = setInterval(pollRoom, 2000);
+        // 2. المزامنة الاحتياطية الخفيفة
+        scheduleNextPoll();
 
-        // 3. إشارة الانضمام والحضور الدوري كل 8 ثوانٍ
-        sendPresence('join');
+        // 3. إشارة الانضمام ثم نبضة كل 45 ثانية فقط (لتجنب خطأ 429)
+        sendPresence('join', false);
         presenceTimer = setInterval(function () {
-          sendPresence('ping');
-        }, 8000);
+          if (!document.hidden && navigator.onLine) {
+            sendPresence('ping', false);
+          }
+        }, 45000);
 
         // 4. فحص دوري لحالة اتصال الطرف الثاني
-        peerCheckTimer = setInterval(updatePeerStatusUI, 3000);
+        peerCheckTimer = setInterval(updatePeerStatusUI, 5000);
       }
 
-      function stopRoomSync() {
+      function stopRoomSync(sendLeave) {
+        if (sendLeave && currentTopic) {
+          sendPresence('leave', true);
+        }
         if (eventSource) {
           eventSource.close();
           eventSource = null;
         }
         if (pollTimer) {
-          clearInterval(pollTimer);
+          clearTimeout(pollTimer);
           pollTimer = null;
         }
         if (presenceTimer) {
@@ -1407,6 +1590,8 @@
           clearInterval(peerCheckTimer);
           peerCheckTimer = null;
         }
+        sseOpen = false;
+        pollInFlight = false;
         currentRoom = '';
         currentTopic = '';
         seenIds.clear();
@@ -1414,16 +1599,27 @@
         renderedCount = 0;
         peerName = '';
         lastPeerSeen = 0;
+        lastServerUnix = 0;
       }
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && currentTopic && navigator.onLine) {
+          pollRoom();
+          if (Date.now() - lastPingSent >= 30000) {
+            sendPresence('ping', false);
+          }
+        }
+      });
 
       // دخول الغرفة
       joinForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const nameVal = userNameInput.value.trim();
-        const cleanCode = roomCodeInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        const normalized = normalizeDigits(roomCodeInput.value.trim());
+        const cleanCode = normalized.replace(/[^a-zA-Z0-9_-]/g, '');
 
         if (!nameVal || !cleanCode) {
-          showToast('يرجى إدخال الاسم ورمز الغرفة', true);
+          showToast('يرجى إدخال الاسم ورمز الغرفة بأرقام أو حروف إنجليزية', true);
           return;
         }
 
@@ -1455,17 +1651,27 @@
           sender: currentUserName,
           senderId: sessionId,
           text: text,
-          time: Date.now()
+          time: Date.now(),
+          status: 'sending'
         };
 
-        // عرض فوري للرسالة في شاشة المرسل
         seenIds.add(msgObj.id);
         messagesList.push(msgObj);
         renderMessages();
 
-        publishPacket(currentTopic, msgObj, 3).then(function (ok) {
-          if (!ok) {
-            showToast('تعذر إرسال الرسالة، تحقق من الإنترنت', true);
+        publishPacket(currentTopic, {
+          id: msgObj.id,
+          type: 'msg',
+          sender: msgObj.sender,
+          senderId: msgObj.senderId,
+          text: msgObj.text,
+          time: msgObj.time
+        }, 2, false).then(function (result) {
+          if (result.ok) {
+            updateMessageTick(msgObj.id, 'sent');
+          } else {
+            updateMessageTick(msgObj.id, 'failed');
+            showToast(formatSendError(result), true);
           }
         });
       });
@@ -1503,16 +1709,19 @@
 
       // مغادرة الغرفة
       leaveRoomBtn.addEventListener('click', function () {
-        stopRoomSync();
+        stopRoomSync(true);
         messagesContainer.innerHTML = '';
         messagesContainer.appendChild(emptyPlaceholder);
         emptyPlaceholder.classList.remove('hidden');
 
         chatScreen.classList.add('hidden');
         loginScreen.classList.remove('hidden');
+        checkServerHealth();
       });
 
-      window.addEventListener('beforeunload', stopRoomSync);
+      window.addEventListener('beforeunload', function () {
+        stopRoomSync(true);
+      });
     })();
   </script>
 </body>
