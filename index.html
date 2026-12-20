@@ -19,7 +19,6 @@
       --bg-input: #f2f4fa;
       --primary: #5262d9;
       --primary-end: #7c5cd6;
-      --primary-hover: #4453c4;
       --primary-soft: #eef0ff;
       --primary-border: #d7dcfb;
       --primary-shadow: rgba(82, 98, 217, 0.28);
@@ -64,7 +63,6 @@
       display: none !important;
     }
 
-    /* الحاوية الرئيسية المتجاوبة */
     .app-shell {
       width: 100%;
       max-width: 460px;
@@ -90,7 +88,6 @@
       }
     }
 
-    /* الإشعار المنبثق */
     .toast {
       position: fixed;
       top: 18px;
@@ -141,7 +138,6 @@
       50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
     }
 
-    /* نافذة معلومات المشروع */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -234,14 +230,13 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 8px 18px -6px var(--primary-shadow);
-      transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
     .btn-dark:active {
       transform: scale(0.98);
     }
 
-    /* ==================== شاشة الدخول ==================== */
+    /* شاشة الدخول */
     .login-screen {
       flex: 1;
       display: flex;
@@ -446,7 +441,6 @@
       padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .gen-btn:hover {
@@ -519,19 +513,18 @@
       gap: 9px;
       cursor: pointer;
       box-shadow: 0 12px 24px -8px var(--primary-shadow);
-      transition: transform 0.15s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      transition: transform 0.15s ease, filter 0.18s ease;
     }
 
     .primary-btn:hover {
       filter: brightness(1.04);
-      box-shadow: 0 14px 28px -8px rgba(82, 98, 217, 0.36);
     }
 
     .primary-btn:active {
       transform: scale(0.985);
     }
 
-    /* ==================== شاشة المحادثة ==================== */
+    /* شاشة المحادثة */
     .chat-screen {
       flex: 1;
       display: flex;
@@ -605,11 +598,6 @@
       font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-
-    .copy-badge:hover {
-      background-color: #e4e7ff;
     }
 
     .copy-badge-action {
@@ -639,6 +627,10 @@
       animation: softPulse 2.2s infinite;
     }
 
+    .peer-dot.offline {
+      background-color: var(--danger);
+    }
+
     .peer-text {
       font-size: 12px;
       font-weight: 600;
@@ -651,6 +643,10 @@
     .peer-text.connected {
       color: var(--text-muted);
       font-weight: 700;
+    }
+
+    .peer-text.offline {
+      color: var(--danger);
     }
 
     .header-actions {
@@ -670,14 +666,8 @@
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
-    .leave-btn:hover {
-      background-color: #ffe4e6;
-    }
-
-    /* منطقة الرسائل */
     .messages-area {
       flex: 1;
       overflow-y: auto;
@@ -806,7 +796,6 @@
       font-weight: 800;
     }
 
-    /* شريط الإرسال السفلي */
     .composer-form {
       background-color: var(--bg-card);
       border-top: 1px solid var(--border-color);
@@ -827,7 +816,6 @@
       font-family: inherit;
       font-size: 15px;
       outline: none;
-      transition: all 0.18s ease;
     }
 
     .composer-input:focus {
@@ -851,11 +839,6 @@
       cursor: pointer;
       flex-shrink: 0;
       box-shadow: 0 8px 18px -8px var(--primary-shadow);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-
-    .send-btn:hover {
-      filter: brightness(1.04);
     }
 
     .send-btn:active {
@@ -897,7 +880,11 @@
         </div>
         <div>
           <span class="info-item-label">المعمارية التقنية:</span>
-          <span class="info-item-value">HTTPS/SSE Real-Time Messaging + PWA</span>
+          <span class="info-item-value">MQTT over Secure WebSocket (WSS) + PWA</span>
+        </div>
+        <div>
+          <span class="info-item-label">الخادم النشط:</span>
+          <span id="modal-broker-name" class="info-item-value" dir="ltr">broker.emqx.io</span>
         </div>
       </div>
 
@@ -905,13 +892,12 @@
     </div>
   </div>
 
-  <!-- الإطار الرئيسي للتطبيق -->
   <main class="app-shell">
 
-    <!-- ==================== 1. شاشة الدخول ==================== -->
+    <!-- 1. شاشة الدخول -->
     <section id="login-screen" class="login-screen">
       <div class="login-top-bar">
-        <div id="server-pill" class="status-pill" title="اضغط لإعادة فحص الخادم">
+        <div id="server-pill" class="status-pill" title="اضغط لإعادة فحص الاتصال">
           <span class="status-dot"></span>
           <span id="server-label">جاري فحص الخادم...</span>
         </div>
@@ -981,7 +967,7 @@
       </div>
     </section>
 
-    <!-- ==================== 2. شاشة المحادثة ==================== -->
+    <!-- 2. شاشة المحادثة -->
     <section id="chat-screen" class="chat-screen hidden">
       <header class="chat-header">
         <div class="header-right">
@@ -1049,43 +1035,163 @@
 
   <script>
     (function () {
-      const NTFY_BASE = 'https://ntfy.sh';
-      const TOPIC_PREFIX = 'mirsal_uow_chat_v2_';
+      // خوادم MQTT العامة عبر Secure WebSocket (بدون تسجيل أو قاعدة بيانات)
+      const BROKERS = [
+        { name: 'EMQX', host: 'broker.emqx.io', url: 'wss://broker.emqx.io:8084/mqtt' },
+        { name: 'HiveMQ', host: 'broker.hivemq.com', url: 'wss://broker.hivemq.com:8884/mqtt' },
+        { name: 'Mosquitto', host: 'test.mosquitto.org', url: 'wss://test.mosquitto.org:8081' }
+      ];
+      const TOPIC_ROOT = 'mirsal-iq-v3/r/';
+      const MAX_RETAINED_AGE_MS = 24 * 60 * 60 * 1000;
+      const KEEP_ALIVE_SEC = 30;
 
-      // معرف فريد للجلسة الحالية
-      let sessionId = sessionStorage.getItem('mirsal_session_id_v2');
-      if (!sessionId) {
-        sessionId = (typeof crypto !== 'undefined' && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : 'uow_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
-        sessionStorage.setItem('mirsal_session_id_v2', sessionId);
+      // أدوات UTF-8 وترميز حزم MQTT 3.1.1 (صافي بدون مكتبات خارجية)
+      const textEnc = (typeof TextEncoder !== 'undefined') ? new TextEncoder() : null;
+      const textDec = (typeof TextDecoder !== 'undefined') ? new TextDecoder('utf-8') : null;
+
+      function utf8Encode(str) {
+        if (textEnc) return textEnc.encode(str);
+        const bin = unescape(encodeURIComponent(str));
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
       }
 
-      // حالة التطبيق
+      function utf8Decode(bytes) {
+        if (textDec) return textDec.decode(bytes);
+        let s = '';
+        for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+        try { return decodeURIComponent(escape(s)); } catch (e) { return s; }
+      }
+
+      function concatBytes(parts) {
+        let total = 0;
+        for (let i = 0; i < parts.length; i++) total += parts[i].length;
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (let i = 0; i < parts.length; i++) {
+          out.set(parts[i], offset);
+          offset += parts[i].length;
+        }
+        return out;
+      }
+
+      function encStr(str) {
+        const b = utf8Encode(str);
+        const out = new Uint8Array(2 + b.length);
+        out[0] = (b.length >> 8) & 0xff;
+        out[1] = b.length & 0xff;
+        out.set(b, 2);
+        return out;
+      }
+
+      function encRemLen(x) {
+        const out = [];
+        do {
+          let digit = x % 128;
+          x = Math.floor(x / 128);
+          if (x > 0) digit |= 0x80;
+          out.push(digit);
+        } while (x > 0);
+        return new Uint8Array(out);
+      }
+
+      function buildConnectPacket(clientId, willTopic) {
+        let flags = 0x02; // Clean Session
+        const payloadParts = [encStr(clientId)];
+        if (willTopic) {
+          flags |= 0x04 | 0x20; // Will Flag + Will Retain (Empty payload clears presence)
+          payloadParts.push(encStr(willTopic));
+          payloadParts.push(new Uint8Array([0x00, 0x00]));
+        }
+        const varHdr = concatBytes([
+          encStr('MQTT'),
+          new Uint8Array([0x04, flags, (KEEP_ALIVE_SEC >> 8) & 0xff, KEEP_ALIVE_SEC & 0xff])
+        ]);
+        const body = concatBytes([varHdr].concat(payloadParts));
+        return concatBytes([new Uint8Array([0x10]), encRemLen(body.length), body]);
+      }
+
+      function buildSubscribePacket(packetId, topicFilter) {
+        const body = concatBytes([
+          new Uint8Array([(packetId >> 8) & 0xff, packetId & 0xff]),
+          encStr(topicFilter),
+          new Uint8Array([0x00])
+        ]);
+        return concatBytes([new Uint8Array([0x82]), encRemLen(body.length), body]);
+      }
+
+      function buildPublishPacket(topic, payloadStr, qos, retain, packetId) {
+        const hdr = 0x30 | ((qos & 0x03) << 1) | (retain ? 1 : 0);
+        const parts = [encStr(topic)];
+        if (qos > 0) {
+          parts.push(new Uint8Array([(packetId >> 8) & 0xff, packetId & 0xff]));
+        }
+        parts.push(utf8Encode(payloadStr));
+        const body = concatBytes(parts);
+        return concatBytes([new Uint8Array([hdr]), encRemLen(body.length), body]);
+      }
+
+      function buildPubackPacket(packetId) {
+        return new Uint8Array([0x40, 0x02, (packetId >> 8) & 0xff, packetId & 0xff]);
+      }
+
+      const PINGREQ_PKT = new Uint8Array([0xc0, 0x00]);
+      const DISCONNECT_PKT = new Uint8Array([0xe0, 0x00]);
+
+      function makeClientId() {
+        return 'mr' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6);
+      }
+
+      // معرف فريد للجلسة الحالية
+      let sessionId = '';
+      try {
+        sessionId = sessionStorage.getItem('mirsal_session_id_v4') || '';
+      } catch (e) {
+        sessionId = '';
+      }
+      if (!sessionId) {
+        sessionId = 's_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-5);
+        try {
+          sessionStorage.setItem('mirsal_session_id_v4', sessionId);
+        } catch (e) {}
+      }
+
+      // حالة التطبيق والاتصال
+      let activeBrokerIdx = 0;
+      let healthCheckGen = 0;
+      let healthWs = null;
+      let healthTimer = null;
+
       let currentRoom = '';
-      let currentTopic = '';
       let currentUserName = '';
-      let eventSource = null;
-      let pollTimer = null;
-      let pollInFlight = false;
-      let sseOpen = false;
+      let roomGen = 0;
+      let roomWs = null;
+      let rxBuf = new Uint8Array(0);
+      let packetSeq = 1;
+      let roomReady = false;
+      let connectTimeoutTimer = null;
+      let pingTimer = null;
       let presenceTimer = null;
       let peerCheckTimer = null;
-      let lastServerUnix = 0;
-      let lastPingSent = 0;
-      let lastPollWarn = 0;
+      let reconnectTimer = null;
+      let reconnectAttempt = 0;
+      let lastRxAt = 0;
+      let intentionalLeave = false;
 
-      let seenIds = new Set();
-      let messagesList = [];
-      let renderedCount = 0;
-      let peerName = '';
-      let lastPeerSeen = 0;
+      let messagesById = {};
+      let pendingMessages = {};
+      let pendingAcks = {};
+      let outboxQueue = [];
+      let presenceMap = {};
+      let renderedIds = new Set();
 
       // عناصر DOM
       const loginScreen = document.getElementById('login-screen');
       const chatScreen = document.getElementById('chat-screen');
       const serverPill = document.getElementById('server-pill');
       const serverLabel = document.getElementById('server-label');
+      const modalBrokerName = document.getElementById('modal-broker-name');
 
       const joinForm = document.getElementById('join-form');
       const userNameInput = document.getElementById('user-name');
@@ -1115,6 +1221,11 @@
       const toastDot = document.getElementById('toast-dot');
       let toastTimer = null;
 
+      function nextPacketId() {
+        packetSeq = (packetSeq % 65534) + 1;
+        return packetSeq;
+      }
+
       function showToast(text, isError) {
         toastMsg.textContent = text;
         toastDot.className = isError ? 'toast-dot error' : 'toast-dot';
@@ -1122,28 +1233,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toast.classList.add('hidden');
-        }, isError ? 3600 : 2400);
-      }
-
-      function fetchWithTimeout(url, options, timeoutMs) {
-        if (typeof AbortController === 'undefined') {
-          return fetch(url, options);
-        }
-        const controller = new AbortController();
-        const timer = setTimeout(function () {
-          controller.abort();
-        }, timeoutMs || 7000);
-        const opts = Object.assign({}, options || {}, { signal: controller.signal });
-        return fetch(url, opts).then(
-          function (res) {
-            clearTimeout(timer);
-            return res;
-          },
-          function (err) {
-            clearTimeout(timer);
-            throw err;
-          }
-        );
+        }, isError ? 3800 : 2400);
       }
 
       function normalizeDigits(str) {
@@ -1152,77 +1242,14 @@
           .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); });
       }
 
-      // فتح وإغلاق نافذة معلومات المشروع
-      function openModal() { infoModal.classList.remove('hidden'); }
-      function closeModal() { infoModal.classList.add('hidden'); }
-      openInfoLogin.addEventListener('click', openModal);
-      openInfoChat.addEventListener('click', openModal);
-      closeInfoBtn.addEventListener('click', closeModal);
-      infoModal.addEventListener('click', function (e) {
-        if (e.target === infoModal) closeModal();
-      });
-
-      // فحص حقيقي لخادم المراسلة (بدون إخفاء الأعطال أو إظهار اتصال وهمي)
-      function updateServerBadge(state, text) {
-        if (state === 'online') {
-          serverPill.className = 'status-pill online';
-        } else if (state === 'offline') {
-          serverPill.className = 'status-pill offline';
-        } else {
-          serverPill.className = 'status-pill';
-        }
-        serverLabel.textContent = text;
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
       }
-
-      function checkServerHealth() {
-        if (!navigator.onLine) {
-          updateServerBadge('offline', 'لا يوجد إنترنت على الجهاز');
-          return;
-        }
-        updateServerBadge('checking', 'جاري فحص الخادم...');
-        const chkTopic = 'mirsal_chk_' + sessionId.slice(0, 8);
-
-        fetchWithTimeout(NTFY_BASE + '/' + chkTopic + '/json?poll=1&since=1m', { cache: 'no-store' }, 6000)
-          .then(function (res) {
-            if (res.ok) {
-              updateServerBadge('online', 'متصل بالخادم • جاهز');
-            } else if (res.status === 429) {
-              updateServerBadge('offline', 'تجاوز حد الطلبات (429)');
-            } else {
-              updateServerBadge('offline', 'خطأ بالخادم (HTTP ' + res.status + ')');
-            }
-          })
-          .catch(function (err) {
-            if (!navigator.onLine) {
-              updateServerBadge('offline', 'لا يوجد إنترنت على الجهاز');
-            } else if (err && err.name === 'AbortError') {
-              updateServerBadge('offline', 'انتهت مهلة الخادم (بطيء أو محجوب)');
-            } else {
-              updateServerBadge('offline', 'تعذر الوصول للخادم (قد يكون محجوباً)');
-            }
-          });
-      }
-
-      serverPill.addEventListener('click', checkServerHealth);
-      window.addEventListener('online', function () {
-        checkServerHealth();
-        if (currentTopic) {
-          pollRoom();
-        }
-      });
-      window.addEventListener('offline', function () {
-        updateServerBadge('offline', 'لا يوجد إنترنت على الجهاز');
-      });
-      checkServerHealth();
-
-      // توليد رمز غرفة من 4 أرقام
-      genCodeBtn.addEventListener('click', function () {
-        const code = Math.floor(1000 + Math.random() * 9000);
-        roomCodeInput.value = String(code);
-      });
 
       function formatTime(ts) {
-        const date = ts ? new Date(ts) : new Date();
+        const date = (typeof ts === 'number' && ts > 0) ? new Date(ts) : new Date();
         try {
           return date.toLocaleTimeString('ar-IQ', {
             hour: '2-digit',
@@ -1236,75 +1263,228 @@
         }
       }
 
-      function escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
+      function updateBrokerUI() {
+        modalBrokerName.textContent = BROKERS[activeBrokerIdx].host;
       }
 
-      // تحديث مؤشر حضور الطرف الثاني اعتماداً على توقيت الخادم الفعلي
-      function updatePeerStatusUI() {
-        const active = peerName && lastPeerSeen > 0 && (Date.now() - lastPeerSeen <= 115000);
-        if (active) {
-          peerDot.className = 'peer-dot connected';
-          peerStatusText.className = 'peer-text connected';
-          peerStatusText.textContent = 'متصل في الغرفة: ' + peerName;
+      function updateServerBadge(state, text) {
+        if (state === 'online') {
+          serverPill.className = 'status-pill online';
+        } else if (state === 'offline') {
+          serverPill.className = 'status-pill offline';
         } else {
-          peerDot.className = 'peer-dot';
-          peerStatusText.className = 'peer-text';
-          peerStatusText.textContent = 'بانتظار الطرف الثاني...';
+          serverPill.className = 'status-pill';
+        }
+        serverLabel.textContent = text;
+      }
+
+      // فتح وإغلاق نافذة المعلومات
+      function openModal() { infoModal.classList.remove('hidden'); }
+      function closeModal() { infoModal.classList.add('hidden'); }
+      openInfoLogin.addEventListener('click', openModal);
+      openInfoChat.addEventListener('click', openModal);
+      closeInfoBtn.addEventListener('click', closeModal);
+      infoModal.addEventListener('click', function (e) {
+        if (e.target === infoModal) closeModal();
+      });
+
+      // فحص حقيقي لخوادم MQTT عبر WebSocket
+      function stopHealthProbe() {
+        healthCheckGen++;
+        if (healthTimer) {
+          clearTimeout(healthTimer);
+          healthTimer = null;
+        }
+        if (healthWs) {
+          try { healthWs.close(); } catch (e) {}
+          healthWs = null;
         }
       }
 
-      function updateMessageTick(msgId, status) {
-        for (let i = 0; i < messagesList.length; i++) {
-          if (messagesList[i].id === msgId) {
-            messagesList[i].status = status;
-            break;
+      function probeBroker(idx, gen) {
+        if (gen !== healthCheckGen || currentRoom) return;
+        if (!navigator.onLine) {
+          updateServerBadge('offline', 'لا يوجد إنترنت على الجهاز');
+          return;
+        }
+        if (idx >= BROKERS.length) {
+          updateServerBadge('offline', 'تعذر الوصول إلى خوادم المراسلة');
+          return;
+        }
+
+        const broker = BROKERS[idx];
+        let done = false;
+        let ws = null;
+        let buf = new Uint8Array(0);
+
+        function failAndNext() {
+          if (done || gen !== healthCheckGen) return;
+          done = true;
+          clearTimeout(healthTimer);
+          if (ws) { try { ws.close(); } catch (e) {} }
+          healthWs = null;
+          probeBroker(idx + 1, gen);
+        }
+
+        function succeed() {
+          if (done || gen !== healthCheckGen) return;
+          done = true;
+          clearTimeout(healthTimer);
+          activeBrokerIdx = idx;
+          updateBrokerUI();
+          try {
+            if (ws.readyState === 1) ws.send(DISCONNECT_PKT);
+            ws.close();
+          } catch (e) {}
+          healthWs = null;
+          const label = idx === 0
+            ? 'متصل بالخادم • جاهز'
+            : 'متصل (' + broker.name + ') • جاهز';
+          updateServerBadge('online', label);
+        }
+
+        healthTimer = setTimeout(failAndNext, 6000);
+
+        try {
+          ws = new WebSocket(broker.url, 'mqtt');
+          ws.binaryType = 'arraybuffer';
+          healthWs = ws;
+
+          ws.onopen = function () {
+            if (done || gen !== healthCheckGen) return;
+            try { ws.send(buildConnectPacket(makeClientId(), null)); } catch (e) { failAndNext(); }
+          };
+
+          ws.onmessage = function (ev) {
+            if (done || gen !== healthCheckGen) return;
+            const chunk = new Uint8Array(ev.data);
+            buf = concatBytes([buf, chunk]);
+            if (buf.length >= 4 && (buf[0] >> 4) === 2) {
+              if (buf[3] === 0) succeed();
+              else failAndNext();
+            }
+          };
+
+          ws.onerror = failAndNext;
+          ws.onclose = failAndNext;
+        } catch (e) {
+          failAndNext();
+        }
+      }
+
+      function checkServerHealth() {
+        if (currentRoom) return;
+        stopHealthProbe();
+        if (!navigator.onLine) {
+          updateServerBadge('offline', 'لا يوجد إنترنت على الجهاز');
+          return;
+        }
+        updateServerBadge('checking', 'جاري فحص الخادم...');
+        probeBroker(0, healthCheckGen);
+      }
+
+      serverPill.addEventListener('click', checkServerHealth);
+      checkServerHealth();
+
+      // توليد رمز غرفة من 4 أرقام
+      genCodeBtn.addEventListener('click', function () {
+        const code = Math.floor(1000 + Math.random() * 9000);
+        roomCodeInput.value = String(code);
+      });
+
+      // تحديث حالة الاتصال والطرف الثاني
+      function setConnectionBanner(text, mode) {
+        peerDot.className = mode === 'connected'
+          ? 'peer-dot connected'
+          : (mode === 'offline' ? 'peer-dot offline' : 'peer-dot');
+        peerStatusText.className = mode === 'connected'
+          ? 'peer-text connected'
+          : (mode === 'offline' ? 'peer-text offline' : 'peer-text');
+        peerStatusText.textContent = text;
+      }
+
+      function updatePeerStatusUI() {
+        if (!roomReady) {
+          setConnectionBanner(
+            navigator.onLine ? 'جاري الاتصال بالخادم...' : 'لا يوجد إنترنت — بانتظار الشبكة',
+            'offline'
+          );
+          return;
+        }
+
+        let bestPeer = null;
+        const now = Date.now();
+        const keys = Object.keys(presenceMap);
+
+        for (let i = 0; i < keys.length; i++) {
+          const sid = keys[i];
+          if (sid === sessionId) continue;
+          const entry = presenceMap[sid];
+          if (entry && entry.active !== false && typeof entry.time === 'number') {
+            if (Math.abs(now - entry.time) <= 90000) {
+              if (!bestPeer || entry.time > bestPeer.time) {
+                bestPeer = entry;
+              }
+            }
           }
         }
-        const row = messagesContainer.querySelector('[data-msg-id="' + msgId + '"]');
-        if (!row) return;
-        const tickEl = row.querySelector('.msg-tick');
-        if (!tickEl) return;
 
-        if (status === 'failed') {
-          tickEl.className = 'msg-tick failed';
-          tickEl.textContent = 'فشل!';
-        } else if (status === 'sending') {
-          tickEl.className = 'msg-tick';
-          tickEl.textContent = '⏳';
+        if (bestPeer) {
+          setConnectionBanner('متصل في الغرفة: ' + (bestPeer.name || 'مستخدم'), 'connected');
         } else {
-          tickEl.className = 'msg-tick';
-          tickEl.textContent = '✓✓';
+          setConnectionBanner('بانتظار الطرف الثاني...', 'waiting');
         }
       }
 
-      // رسم الرسائل في الشاشة
       function renderMessages() {
-        if (messagesList.length === 0) {
+        const combined = {};
+        const serverKeys = Object.keys(messagesById);
+        for (let i = 0; i < serverKeys.length; i++) {
+          const k = serverKeys[i];
+          const m = messagesById[k];
+          if (m && typeof m === 'object' && m.text) {
+            combined[k] = Object.assign({}, m, { id: m.id || k, status: 'sent' });
+          }
+        }
+        const pendKeys = Object.keys(pendingMessages);
+        for (let i = 0; i < pendKeys.length; i++) {
+          const k = pendKeys[i];
+          if (!combined[k]) {
+            combined[k] = pendingMessages[k];
+          }
+        }
+
+        const list = Object.keys(combined).map(function (k) { return combined[k]; });
+        if (list.length === 0) {
           messagesContainer.innerHTML = '';
           messagesContainer.appendChild(emptyPlaceholder);
           emptyPlaceholder.classList.remove('hidden');
-          renderedCount = 0;
+          renderedIds.clear();
           return;
         }
+
+        list.sort(function (a, b) {
+          const ta = typeof a.time === 'number' ? a.time : 0;
+          const tb = typeof b.time === 'number' ? b.time : 0;
+          if (ta !== tb) return ta - tb;
+          return String(a.id).localeCompare(String(b.id));
+        });
 
         emptyPlaceholder.classList.add('hidden');
         messagesContainer.innerHTML = '';
 
-        messagesList.sort(function (a, b) {
-          return (a.time || 0) - (b.time || 0);
-        });
-
-        for (let i = 0; i < messagesList.length; i++) {
-          const msg = messagesList[i];
+        let hadNew = false;
+        for (let i = 0; i < list.length; i++) {
+          const msg = list[i];
           const isMine = msg.senderId === sessionId;
-          const isNew = i >= renderedCount;
+          const isNew = !renderedIds.has(msg.id);
+          if (isNew) {
+            hadNew = true;
+            renderedIds.add(msg.id);
+          }
 
           const row = document.createElement('div');
           row.className = 'msg-row ' + (isMine ? 'mine' : 'theirs') + (isNew ? ' animate' : '');
-          row.setAttribute('data-msg-id', msg.id);
 
           let tickHtml = '';
           if (isMine) {
@@ -1320,7 +1500,7 @@
           row.innerHTML =
             '<span class="msg-sender">' + escapeHtml(msg.sender || 'مستخدم') + '</span>' +
             '<div class="msg-bubble">' +
-              '<div class="msg-text">' + escapeHtml(msg.text) + '</div>' +
+              '<div class="msg-text" dir="auto">' + escapeHtml(msg.text) + '</div>' +
               '<div class="msg-meta">' +
                 '<span dir="ltr">' + formatTime(msg.time) + '</span>' +
                 tickHtml +
@@ -1330,283 +1510,390 @@
           messagesContainer.appendChild(row);
         }
 
-        renderedCount = messagesList.length;
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        if (hadNew) {
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
       }
 
-      // معالجة الحزم الواردة ومنع التكرار
-      function handlePayload(data, serverTs) {
-        if (!data || typeof data !== 'object' || !data.id) return;
-        const ts = serverTs || data.time || Date.now();
+      // معالجة رسائل MQTT الواردة
+      function handleIncomingPublish(topic, payloadText, isRetained) {
+        if (!currentRoom) return;
+        const prefix = TOPIC_ROOT + currentRoom + '/';
+        if (topic.indexOf(prefix) !== 0) return;
 
-        if (data.senderId && data.senderId !== sessionId) {
-          if (data.type === 'leave') {
-            if (ts >= lastPeerSeen) {
-              peerName = '';
-              lastPeerSeen = 0;
-              updatePeerStatusUI();
-            }
-          } else if (ts >= lastPeerSeen) {
-            if (data.sender) {
-              peerName = data.sender;
-            }
-            lastPeerSeen = ts;
-            updatePeerStatusUI();
+        const rest = topic.slice(prefix.length);
+
+        if (rest.indexOf('pres/') === 0) {
+          const sid = rest.slice(5);
+          if (!payloadText) {
+            delete presenceMap[sid];
+          } else {
+            try {
+              const p = JSON.parse(payloadText);
+              if (p && p.active !== false) presenceMap[sid] = p;
+              else delete presenceMap[sid];
+            } catch (e) {}
           }
+          updatePeerStatusUI();
+          return;
         }
 
-        if (seenIds.has(data.id)) return;
-        seenIds.add(data.id);
-
-        if (data.type === 'msg' && data.text) {
-          data.time = ts;
-          data.status = 'sent';
-          messagesList.push(data);
-          renderMessages();
+        if (rest.indexOf('msg/') === 0) {
+          const msgId = rest.slice(4);
+          if (!payloadText) return;
+          try {
+            const msg = JSON.parse(payloadText);
+            if (!msg || typeof msg.text !== 'string' || !msg.text) return;
+            msg.id = msg.id || msgId;
+            if (isRetained && typeof msg.time === 'number' && (Date.now() - msg.time) > MAX_RETAINED_AGE_MS) {
+              return;
+            }
+            messagesById[msg.id] = msg;
+            if (pendingMessages[msg.id]) {
+              delete pendingMessages[msg.id];
+            }
+            renderMessages();
+          } catch (e) {}
         }
       }
 
-      function parseNtfyLine(line) {
-        const clean = line.trim();
-        if (!clean) return;
+      function sendPresence(active) {
+        if (!roomWs || roomWs.readyState !== 1 || !currentRoom || !roomReady) return;
+        const presTopic = TOPIC_ROOT + currentRoom + '/pres/' + sessionId;
+        const payload = active
+          ? JSON.stringify({ name: currentUserName, time: Date.now(), active: true })
+          : '';
         try {
-          const wrapper = JSON.parse(clean);
-          if (wrapper.event === 'message' && wrapper.message) {
-            const hasUnix = typeof wrapper.time === 'number' && wrapper.time > 0;
-            if (hasUnix && wrapper.time > lastServerUnix) {
-              lastServerUnix = wrapper.time;
+          roomWs.send(buildPublishPacket(presTopic, payload, 0, true, 0));
+        } catch (e) {}
+      }
+
+      function transmitMessageObj(msgObj) {
+        if (!roomWs || roomWs.readyState !== 1 || !currentRoom || !roomReady) {
+          return false;
+        }
+        const pid = nextPacketId();
+        const topic = TOPIC_ROOT + currentRoom + '/msg/' + msgObj.id;
+        const payload = JSON.stringify({
+          id: msgObj.id,
+          sender: msgObj.sender,
+          senderId: msgObj.senderId,
+          text: msgObj.text,
+          time: msgObj.time
+        });
+
+        const timer = setTimeout(function () {
+          if (pendingAcks[pid]) {
+            delete pendingAcks[pid];
+            if (pendingMessages[msgObj.id] && !messagesById[msgObj.id]) {
+              pendingMessages[msgObj.id].status = 'failed';
+              renderMessages();
+              showToast('لم يصل تأكيد من الخادم — تأكد من الإنترنت', true);
             }
-            const serverTs = hasUnix ? wrapper.time * 1000 : Date.now();
-            const payload = JSON.parse(wrapper.message);
-            handlePayload(payload, serverTs);
           }
+        }, 9000);
+
+        pendingAcks[pid] = { msgId: msgObj.id, timer: timer };
+
+        try {
+          roomWs.send(buildPublishPacket(topic, payload, 1, true, pid));
+          return true;
         } catch (e) {
-          // تجاهل رسائل النبض الفارغة
+          clearTimeout(timer);
+          delete pendingAcks[pid];
+          return false;
         }
       }
 
-      // إرسال البيانات عبر HTTPS POST مع إرجاع السبب الفعلي عند الفشل
-      function publishPacket(topic, payload, retries, keepalive) {
-        const maxAttempts = retries || 2;
-        let attempt = 0;
+      function flushOutbox() {
+        if (!roomReady || outboxQueue.length === 0) return;
+        const copy = outboxQueue.slice();
+        outboxQueue = [];
+        for (let i = 0; i < copy.length; i++) {
+          const item = copy[i];
+          if (messagesById[item.id]) continue;
+          if (!transmitMessageObj(item)) {
+            outboxQueue.push(item);
+          }
+        }
+      }
 
-        function trySend() {
-          attempt++;
-          const reqOpts = {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          };
-          if (keepalive) {
-            reqOpts.keepalive = true;
+      function handleMqttPacket(byte0, body, gen) {
+        if (gen !== roomGen) return;
+        lastRxAt = Date.now();
+        const type = byte0 >> 4;
+
+        if (type === 2) {
+          // CONNACK
+          if (body.length < 2 || body[1] !== 0) {
+            scheduleRoomReconnect(true);
+            return;
+          }
+          clearTimeout(connectTimeoutTimer);
+          connectTimeoutTimer = null;
+          reconnectAttempt = 0;
+
+          const subTopic = TOPIC_ROOT + currentRoom + '/#';
+          const pid = nextPacketId();
+          try {
+            roomWs.send(buildSubscribePacket(pid, subTopic));
+          } catch (e) {
+            scheduleRoomReconnect(false);
+          }
+        } else if (type === 9) {
+          // SUBACK
+          if (body.length >= 3 && body[2] === 0x80) {
+            showToast('رفض الخادم الاشتراك في الغرفة', true);
+            scheduleRoomReconnect(true);
+            return;
+          }
+          roomReady = true;
+          updateBrokerUI();
+          updatePeerStatusUI();
+          sendPresence(true);
+          flushOutbox();
+        } else if (type === 3) {
+          // PUBLISH
+          if (body.length < 2) return;
+          const qos = (byte0 >> 1) & 0x03;
+          const retain = (byte0 & 0x01) === 1;
+          const tlen = (body[0] << 8) | body[1];
+          let idx = 2 + tlen;
+          if (idx > body.length) return;
+          const topic = utf8Decode(body.subarray(2, idx));
+          if (qos > 0) {
+            if (idx + 2 > body.length) return;
+            const pid = (body[idx] << 8) | body[idx + 1];
+            idx += 2;
+            if (qos === 1 && roomWs && roomWs.readyState === 1) {
+              try { roomWs.send(buildPubackPacket(pid)); } catch (e) {}
+            }
+          }
+          const payloadStr = utf8Decode(body.subarray(idx));
+          handleIncomingPublish(topic, payloadStr, retain);
+        } else if (type === 4) {
+          // PUBACK
+          if (body.length < 2) return;
+          const pid = (body[0] << 8) | body[1];
+          const entry = pendingAcks[pid];
+          if (entry) {
+            clearTimeout(entry.timer);
+            delete pendingAcks[pid];
+            const msgId = entry.msgId;
+            if (pendingMessages[msgId]) {
+              messagesById[msgId] = Object.assign({}, pendingMessages[msgId], { status: 'sent' });
+              delete pendingMessages[msgId];
+              renderMessages();
+            }
+          }
+        }
+        // type === 13 (PINGRESP) تم تحديث lastRxAt بالفعل
+      }
+
+      function processRxStream(gen) {
+        while (rxBuf.length >= 2 && gen === roomGen) {
+          const byte0 = rxBuf[0];
+          let mult = 1;
+          let remLen = 0;
+          let pos = 1;
+          let incomplete = false;
+
+          while (true) {
+            if (pos >= rxBuf.length) {
+              incomplete = true;
+              break;
+            }
+            const d = rxBuf[pos++];
+            remLen += (d & 127) * mult;
+            mult *= 128;
+            if (mult > 128 * 128 * 128 * 128) {
+              scheduleRoomReconnect(false);
+              return;
+            }
+            if ((d & 128) === 0) break;
           }
 
-          return fetchWithTimeout(NTFY_BASE + '/' + topic, reqOpts, 8000)
-            .then(function (res) {
-              if (res.ok) {
-                return { ok: true, status: res.status };
-              }
-              if (res.status === 429 || res.status === 403 || res.status === 400) {
-                return { ok: false, status: res.status, error: 'http' };
-              }
-              if (attempt < maxAttempts && navigator.onLine) {
-                return new Promise(function (resolve) {
-                  setTimeout(resolve, 900 * attempt);
-                }).then(trySend);
-              }
-              return { ok: false, status: res.status, error: 'http' };
-            })
-            .catch(function (err) {
-              if (attempt < maxAttempts && navigator.onLine && !keepalive) {
-                return new Promise(function (resolve) {
-                  setTimeout(resolve, 900 * attempt);
-                }).then(trySend);
-              }
-              return {
-                ok: false,
-                status: null,
-                error: (err && err.name === 'AbortError') ? 'timeout' : 'network'
-              };
-            });
-        }
-
-        return trySend();
-      }
-
-      function formatSendError(result) {
-        if (!navigator.onLine) {
-          return 'لا يوجد اتصال بالإنترنت على الجهاز';
-        }
-        if (result && result.status === 429) {
-          return 'الخادم أوقف الطلبات مؤقتاً (429) — انتظر دقيقة';
-        }
-        if (result && result.status) {
-          return 'فشل الإرسال — خطأ خادم (HTTP ' + result.status + ')';
-        }
-        if (result && result.error === 'timeout') {
-          return 'انتهت مهلة الاتصال بخادم المراسلة (ntfy.sh)';
-        }
-        return 'تعذر الوصول لخادم المراسلة — قد يكون محجوباً';
-      }
-
-      // إرسال إشارة حضور خفيفة (join / ping / leave)
-      function sendPresence(packetType, keepalive) {
-        if (!currentTopic || !currentUserName) return;
-        const pkt = {
-          id: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-          type: packetType || 'ping',
-          sender: currentUserName,
-          senderId: sessionId,
-          time: Date.now()
-        };
-        seenIds.add(pkt.id);
-        lastPingSent = Date.now();
-        publishPacket(currentTopic, pkt, 1, Boolean(keepalive));
-      }
-
-      function warnPollFailure(message) {
-        if (Date.now() - lastPollWarn >= 30000) {
-          lastPollWarn = Date.now();
-          showToast(message, true);
+          if (incomplete || pos + remLen > rxBuf.length) break;
+          const body = rxBuf.subarray(pos, pos + remLen);
+          rxBuf = rxBuf.subarray(pos + remLen);
+          handleMqttPacket(byte0, body, gen);
         }
       }
 
-      // جلب الرسائل الجديدة فقط (بدلاً من إعادة تحميل كل السجل كل ثانيتين)
-      function pollRoom() {
-        if (!currentTopic || pollInFlight || !navigator.onLine) return;
-        const myTopic = currentTopic;
-        const sinceParam = lastServerUnix > 0 ? String(Math.max(0, lastServerUnix - 2)) : '12h';
-        pollInFlight = true;
+      function clearRoomTimers() {
+        if (connectTimeoutTimer) { clearTimeout(connectTimeoutTimer); connectTimeoutTimer = null; }
+        if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      }
 
-        fetchWithTimeout(
-          NTFY_BASE + '/' + myTopic + '/json?poll=1&since=' + sinceParam,
-          { cache: 'no-store' },
-          7000
-        )
-          .then(function (res) {
-            if (!res.ok) {
-              if (res.status === 429) {
-                warnPollFailure('تم الوصول لحد الطلبات على الخادم (429) — انتظر دقيقة');
+      function closeRoomSocket(sendLeave) {
+        roomGen++;
+        clearRoomTimers();
+        const ws = roomWs;
+        roomWs = null;
+        roomReady = false;
+        rxBuf = new Uint8Array(0);
+        if (ws) {
+          try {
+            if (ws.readyState === 1) {
+              if (sendLeave && currentRoom) {
+                const presTopic = TOPIC_ROOT + currentRoom + '/pres/' + sessionId;
+                ws.send(buildPublishPacket(presTopic, '', 0, true, 0));
               }
-              return '';
+              ws.send(DISCONNECT_PKT);
             }
-            return res.text();
-          })
-          .then(function (body) {
-            if (!body || myTopic !== currentTopic) return;
-            const lines = body.split('\n');
-            for (let i = 0; i < lines.length; i++) {
-              parseNtfyLine(lines[i]);
-            }
-          })
-          .catch(function () {
-            // المحاولة المجدولة القادمة ستعمل تلقائياً
-          })
-          .then(function () {
-            pollInFlight = false;
-          });
+            ws.close();
+          } catch (e) {}
+        }
       }
 
-      function scheduleNextPoll() {
-        if (pollTimer) {
-          clearTimeout(pollTimer);
-          pollTimer = null;
+      function scheduleRoomReconnect(tryNextBroker) {
+        if (intentionalLeave || !currentRoom) return;
+        closeRoomSocket(false);
+        updatePeerStatusUI();
+
+        if (tryNextBroker || reconnectAttempt >= 2) {
+          activeBrokerIdx = (activeBrokerIdx + 1) % BROKERS.length;
+          updateBrokerUI();
         }
-        if (!currentTopic) return;
-        const delay = sseOpen ? 30000 : 10000;
-        pollTimer = setTimeout(function () {
-          pollRoom();
-          scheduleNextPoll();
+        reconnectAttempt++;
+        const delay = Math.min(2000 * reconnectAttempt, 8000);
+        reconnectTimer = setTimeout(function () {
+          if (!intentionalLeave && currentRoom) {
+            connectRoomSocket();
+          }
         }, delay);
       }
 
-      function startRoomSync(cleanCode) {
-        currentRoom = cleanCode;
-        currentTopic = TOPIC_PREFIX + cleanCode.toLowerCase();
-        seenIds.clear();
-        messagesList = [];
-        renderedCount = 0;
-        peerName = '';
-        lastPeerSeen = 0;
-        lastServerUnix = 0;
-        lastPollWarn = 0;
-        sseOpen = false;
-        pollInFlight = false;
-
+      function connectRoomSocket() {
+        if (intentionalLeave || !currentRoom) return;
+        closeRoomSocket(false);
         updatePeerStatusUI();
-        renderMessages();
 
-        // 1. البث المباشر SSE (يرسل آخر 12 ساعة ثم يستقبل فورياً)
-        try {
-          eventSource = new EventSource(NTFY_BASE + '/' + currentTopic + '/sse?since=12h');
-          eventSource.onopen = function () {
-            sseOpen = true;
-            scheduleNextPoll();
-          };
-          eventSource.onmessage = function (ev) {
-            if (ev && ev.data) {
-              parseNtfyLine(ev.data);
-            }
-          };
-          eventSource.onerror = function () {
-            sseOpen = false;
-            scheduleNextPoll();
-          };
-        } catch (e) {
-          sseOpen = false;
+        if (!navigator.onLine) {
+          reconnectTimer = setTimeout(connectRoomSocket, 3000);
+          return;
         }
 
-        // 2. المزامنة الاحتياطية الخفيفة
-        scheduleNextPoll();
+        const gen = roomGen;
+        const broker = BROKERS[activeBrokerIdx];
+        const willTopic = TOPIC_ROOT + currentRoom + '/pres/' + sessionId;
+        lastRxAt = Date.now();
 
-        // 3. إشارة الانضمام ثم نبضة كل 45 ثانية فقط (لتجنب خطأ 429)
-        sendPresence('join', false);
-        presenceTimer = setInterval(function () {
-          if (!document.hidden && navigator.onLine) {
-            sendPresence('ping', false);
+        connectTimeoutTimer = setTimeout(function () {
+          if (gen === roomGen && !roomReady) {
+            scheduleRoomReconnect(true);
           }
-        }, 45000);
+        }, 7000);
 
-        // 4. فحص دوري لحالة اتصال الطرف الثاني
+        try {
+          const ws = new WebSocket(broker.url, 'mqtt');
+          ws.binaryType = 'arraybuffer';
+          roomWs = ws;
+
+          ws.onopen = function () {
+            if (gen !== roomGen) return;
+            try {
+              ws.send(buildConnectPacket(makeClientId(), willTopic));
+            } catch (e) {
+              scheduleRoomReconnect(true);
+            }
+          };
+
+          ws.onmessage = function (ev) {
+            if (gen !== roomGen) return;
+            rxBuf = concatBytes([rxBuf, new Uint8Array(ev.data)]);
+            processRxStream(gen);
+          };
+
+          ws.onerror = function () {
+            if (gen !== roomGen) return;
+            scheduleRoomReconnect(!roomReady);
+          };
+
+          ws.onclose = function () {
+            if (gen !== roomGen) return;
+            scheduleRoomReconnect(!roomReady);
+          };
+
+          pingTimer = setInterval(function () {
+            if (gen !== roomGen || !roomWs) return;
+            if (Date.now() - lastRxAt > 50000) {
+              scheduleRoomReconnect(false);
+              return;
+            }
+            if (roomWs.readyState === 1) {
+              try { roomWs.send(PINGREQ_PKT); } catch (e) {}
+            }
+          }, 18000);
+        } catch (e) {
+          scheduleRoomReconnect(true);
+        }
+      }
+
+      function startRoomSession(cleanCode) {
+        stopHealthProbe();
+        intentionalLeave = false;
+        currentRoom = cleanCode.toLowerCase();
+        reconnectAttempt = 0;
+        messagesById = {};
+        pendingMessages = {};
+        outboxQueue = [];
+        presenceMap = {};
+        renderedIds.clear();
+
+        renderMessages();
+        connectRoomSocket();
+
+        presenceTimer = setInterval(function () {
+          if (!document.hidden && roomReady) {
+            sendPresence(true);
+          }
+        }, 25000);
+
         peerCheckTimer = setInterval(updatePeerStatusUI, 5000);
       }
 
-      function stopRoomSync(sendLeave) {
-        if (sendLeave && currentTopic) {
-          sendPresence('leave', true);
-        }
-        if (eventSource) {
-          eventSource.close();
-          eventSource = null;
-        }
-        if (pollTimer) {
-          clearTimeout(pollTimer);
-          pollTimer = null;
-        }
-        if (presenceTimer) {
-          clearInterval(presenceTimer);
-          presenceTimer = null;
-        }
-        if (peerCheckTimer) {
-          clearInterval(peerCheckTimer);
-          peerCheckTimer = null;
-        }
-        sseOpen = false;
-        pollInFlight = false;
+      function stopRoomSession() {
+        intentionalLeave = true;
+        Object.keys(pendingAcks).forEach(function (pid) {
+          clearTimeout(pendingAcks[pid].timer);
+        });
+        pendingAcks = {};
+        if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+        if (peerCheckTimer) { clearInterval(peerCheckTimer); peerCheckTimer = null; }
+        closeRoomSocket(true);
         currentRoom = '';
-        currentTopic = '';
-        seenIds.clear();
-        messagesList = [];
-        renderedCount = 0;
-        peerName = '';
-        lastPeerSeen = 0;
-        lastServerUnix = 0;
+        messagesById = {};
+        pendingMessages = {};
+        outboxQueue = [];
+        presenceMap = {};
+        renderedIds.clear();
       }
 
+      window.addEventListener('online', function () {
+        if (currentRoom) {
+          if (!roomReady) connectRoomSocket();
+        } else {
+          checkServerHealth();
+        }
+      });
+
+      window.addEventListener('offline', function () {
+        if (currentRoom) {
+          updatePeerStatusUI();
+        } else {
+          updateServerBadge('offline', 'لا يوجد إنترنت على الجهاز');
+        }
+      });
+
       document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && currentTopic && navigator.onLine) {
-          pollRoom();
-          if (Date.now() - lastPingSent >= 30000) {
-            sendPresence('ping', false);
+        if (!document.hidden && currentRoom && navigator.onLine) {
+          if (!roomWs || roomWs.readyState !== 1 || !roomReady) {
+            connectRoomSocket();
+          } else {
+            try { roomWs.send(PINGREQ_PKT); } catch (e) {}
+            sendPresence(true);
           }
         }
       });
@@ -1630,14 +1917,14 @@
         loginScreen.classList.add('hidden');
         chatScreen.classList.remove('hidden');
 
-        startRoomSync(cleanCode);
+        startRoomSession(cleanCode);
         messageInput.focus();
       });
 
       // إرسال رسالة
       messageForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (!currentTopic) return;
+        if (!currentRoom) return;
 
         const text = messageInput.value.trim();
         if (!text) return;
@@ -1645,9 +1932,9 @@
         messageInput.value = '';
         messageInput.focus();
 
+        const msgId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
         const msgObj = {
-          id: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-          type: 'msg',
+          id: msgId,
           sender: currentUserName,
           senderId: sessionId,
           text: text,
@@ -1655,28 +1942,23 @@
           status: 'sending'
         };
 
-        seenIds.add(msgObj.id);
-        messagesList.push(msgObj);
+        pendingMessages[msgId] = msgObj;
         renderMessages();
 
-        publishPacket(currentTopic, {
-          id: msgObj.id,
-          type: 'msg',
-          sender: msgObj.sender,
-          senderId: msgObj.senderId,
-          text: msgObj.text,
-          time: msgObj.time
-        }, 2, false).then(function (result) {
-          if (result.ok) {
-            updateMessageTick(msgObj.id, 'sent');
-          } else {
-            updateMessageTick(msgObj.id, 'failed');
-            showToast(formatSendError(result), true);
+        if (roomReady && roomWs && roomWs.readyState === 1) {
+          if (!transmitMessageObj(msgObj)) {
+            outboxQueue.push(msgObj);
           }
-        });
+        } else {
+          outboxQueue.push(msgObj);
+          showToast('جاري إعادة الاتصال — ستُرسل الرسالة تلقائياً', false);
+          if (!reconnectTimer && navigator.onLine) {
+            connectRoomSocket();
+          }
+        }
       });
 
-      // نسخ رمز الغرفة بضغطة واحدة
+      // نسخ رمز الغرفة
       function onCopySuccess() {
         copyLabel.textContent = 'تم النسخ!';
         showToast('تم نسخ رمز الغرفة: ' + currentRoom, false);
@@ -1709,7 +1991,7 @@
 
       // مغادرة الغرفة
       leaveRoomBtn.addEventListener('click', function () {
-        stopRoomSync(true);
+        stopRoomSession();
         messagesContainer.innerHTML = '';
         messagesContainer.appendChild(emptyPlaceholder);
         emptyPlaceholder.classList.remove('hidden');
@@ -1719,8 +2001,11 @@
         checkServerHealth();
       });
 
+      window.addEventListener('pagehide', function () {
+        if (currentRoom) closeRoomSocket(true);
+      });
       window.addEventListener('beforeunload', function () {
-        stopRoomSync(true);
+        if (currentRoom) closeRoomSocket(true);
       });
     })();
   </script>
